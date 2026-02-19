@@ -149,7 +149,28 @@ export class SummaryService {
         error.stack
       );
 
-      // Update document status to failed
+      const isRateLimit =
+        error?.message?.includes("429") ||
+        error?.message?.includes("RESOURCE_EXHAUSTED");
+
+      if (isRateLimit) {
+        // Transient quota error – reset to PENDING so the user can retry
+        this.logger.warn(
+          `Rate-limited by Gemini API. Resetting document status to PENDING: ${documentId}`
+        );
+        await this.documentRepository.updateDocument(documentId, {
+          processingStatus: "PENDING",
+        });
+
+        // Surface a clean 429 to the caller
+        const rateLimitError: any = new Error(
+          "Gemini API rate limit reached. Please wait a moment and try again."
+        );
+        rateLimitError.statusCode = 429;
+        throw rateLimitError;
+      }
+
+      // Non-transient error – mark as permanently failed
       this.logger.warn(`Updating document status to FAILED: ${documentId}`);
       await this.documentRepository.updateDocument(documentId, {
         processingStatus: "FAILED",
