@@ -1,9 +1,11 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDocumentStore } from "@/lib/store";
-import { Upload, FileX, FileCheck } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { Cover } from "@/components/documents/Cover";
+import { cn } from "@/lib/utils";
 import {
   FILE_SIZE_LIMITS,
   SUPPORTED_FILE_TYPES,
@@ -12,13 +14,18 @@ import {
 
 interface UploadDocumentFormProps {
   onUploadSuccess?: () => void;
+  /**
+   * Below lg, collapse to one row so a returning reader's library leads the page.
+   * The full panel returns from lg up, and always on first run.
+   */
+  compact?: boolean;
 }
 
 export default function UploadDocumentForm({
   onUploadSuccess,
+  compact = false,
 }: UploadDocumentFormProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const { uploadDocument, isLoading } = useDocumentStore();
+  const { uploadDocument, isUploading } = useDocumentStore();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const onDrop = async (acceptedFiles: File[]) => {
@@ -28,38 +35,38 @@ export default function UploadDocumentForm({
     setSelectedFile(file);
 
     try {
-      console.log("Uploading file:", file.name, formatFileSize(file.size));
       await uploadDocument(file);
-
-      // Call the callback if provided
       onUploadSuccess?.();
-
-      toast.success(`${file.name} uploaded successfully!`);
+      toast.success(`${file.name} uploaded`, {
+        description: "Summarizing now. It will appear in your list when ready.",
+      });
       setSelectedFile(null);
     } catch (error) {
       console.error("Upload error:", error);
       const errorMessage =
-        error instanceof Error ? error.message : "Failed to upload document";
+        error instanceof Error
+          ? error.message
+          : "We couldn't upload that file. Please try again.";
       toast.error(errorMessage);
       setSelectedFile(null);
     }
   };
 
-  const { getRootProps, getInputProps, isDragActive, isDragReject } =
+  const { getRootProps, getInputProps, open, isDragActive, isDragReject } =
     useDropzone({
       onDrop,
       accept: SUPPORTED_FILE_TYPES,
       maxFiles: 1,
       maxSize: FILE_SIZE_LIMITS.MAX_FILE_SIZE,
-      disabled: isLoading,
+      disabled: isUploading,
       onDropRejected: (fileRejections) => {
         const rejection = fileRejections[0];
         if (rejection.errors[0].code === "file-too-large") {
           toast.error(
-            `File is too large. Maximum size is ${formatFileSize(FILE_SIZE_LIMITS.MAX_FILE_SIZE)}`
+            `That file is over ${formatFileSize(FILE_SIZE_LIMITS.MAX_FILE_SIZE)}. Choose a smaller file.`
           );
         } else if (rejection.errors[0].code === "file-invalid-type") {
-          toast.error("Unsupported file type. Please upload PDF, DOC, DOCX, or TXT files.");
+          toast.error("We can't read that file type. Use a PDF, Word or plain text file.");
         } else {
           toast.error(rejection.errors[0].message);
         }
@@ -69,88 +76,109 @@ export default function UploadDocumentForm({
   const maxSizeMB = FILE_SIZE_LIMITS.MAX_FILE_SIZE / (1024 * 1024);
 
   return (
-    <div className="space-y-4">
-      <div
-        {...getRootProps()}
-        className={`border-2 border-dashed rounded-lg px-6 py-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 ${
-          isDragActive
-            ? "border-primary/70 bg-primary/5 scale-[1.02]"
-            : isDragReject
-            ? "border-destructive/70 bg-destructive/5"
-            : isLoading
-            ? "border-muted bg-muted/20 cursor-not-allowed"
-            : "border-input hover:border-primary/50 hover:bg-accent/50"
-        }`}
-      >
-        <input
-          {...getInputProps()}
-          id="file-upload"
-          className="sr-only"
-          ref={fileInputRef}
-        />
+    <div
+      {...getRootProps()}
+      aria-label="Add a document: drop a file here, or press Enter to choose one"
+      aria-busy={isUploading}
+      className={cn(
+        compact
+          ? "flex-row items-center gap-4 px-4 py-3.5 text-left lg:flex-col lg:gap-0 lg:px-6 lg:py-8 lg:text-center"
+          : "flex-col items-center px-6 py-8 text-center",
+        "flex cursor-pointer border-2 bg-card transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background",
+        isDragReject
+          ? "border-destructive"
+          : isDragActive
+            ? "border-edition bg-edition/10"
+            : isUploading
+              ? "cursor-progress border-foreground/40"
+              : "border-foreground hover:bg-accent/40"
+      )}
+    >
+      <input {...getInputProps({ id: "file-upload" })} />
 
-        {isLoading ? (
-          <div className="flex flex-col items-center">
-            <Upload className="h-10 w-10 text-muted-foreground mb-2 animate-pulse" />
-            <p className="text-sm font-medium mb-1">Uploading...</p>
+      <Cover
+        state={isUploading ? "summarizing" : isDragReject ? "failed" : "blank"}
+        size="lg"
+        className={cn(
+          // The narrowest phones give the cover's width to the prompt.
+          compact && "h-[52px] w-[38px] max-[359px]:hidden lg:h-[96px] lg:w-[70px]",
+          isDragActive && !isDragReject && "border-edition"
+        )}
+      />
+
+      <div
+        className={
+          compact
+            ? "min-w-0 flex-1 lg:mt-5 lg:min-h-[3.25rem] lg:flex-none"
+            : "mt-5 min-h-[3.25rem]"
+        }
+        aria-live="polite"
+      >
+        {isUploading ? (
+          <>
+            <p className="text-entry font-semibold">Uploading…</p>
             {selectedFile && (
-              <p className="text-xs text-muted-foreground">
-                {selectedFile.name} ({formatFileSize(selectedFile.size)})
+              <p className="mt-0.5 max-w-[16rem] truncate text-meta text-muted-foreground">
+                {selectedFile.name} · {formatFileSize(selectedFile.size)}
               </p>
             )}
-          </div>
-        ) : isDragActive ? (
-          <div className="flex flex-col items-center">
-            <Upload className="h-10 w-10 text-primary mb-2 animate-bounce" />
-            <p className="text-sm font-medium text-primary">
-              Drop the file here...
-            </p>
-          </div>
+          </>
         ) : isDragReject ? (
-          <div className="flex flex-col items-center">
-            <FileX className="h-10 w-10 text-destructive mb-2" />
-            <p className="text-sm font-medium text-destructive">
-              Unsupported file type
+          <>
+            <p className="text-entry font-semibold text-destructive">
+              We can't read that file type
             </p>
-            <p className="text-xs text-muted-foreground mt-1">
-              Please upload PDF, DOC, DOCX, or TXT files
+            <p className="mt-0.5 text-meta text-muted-foreground">
+              Use a PDF, Word or plain text file.
             </p>
-          </div>
+          </>
+        ) : isDragActive ? (
+          <>
+            <p className="text-entry font-semibold">Drop it to start a new edition</p>
+            <p className="mt-0.5 text-meta text-muted-foreground">
+              We'll summarize it right away.
+            </p>
+          </>
         ) : (
-          <div className="flex flex-col items-center">
-            <div className="p-3 rounded-full bg-primary/10 mb-3">
-              <Upload className="h-6 w-6 text-primary" />
-            </div>
-            <p className="text-sm font-medium mb-1">
-              Drag and drop your file here
+          <>
+            <p className="text-entry font-semibold">
+              {compact ? (
+                <>
+                  <span className="lg:hidden">Add a PDF, Word or text file</span>
+                  <span className="hidden lg:inline">Drop a PDF, Word or text file</span>
+                </>
+              ) : (
+                "Drop a PDF, Word or text file"
+              )}
             </p>
-            <p className="text-xs text-muted-foreground mb-3">
-              PDF, Word, or Text document (max {maxSizeMB}MB)
+            <p className="mt-0.5 text-meta text-muted-foreground">
+              Up to {maxSizeMB}MB
             </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isLoading}
-              className="gap-2"
-            >
-              <FileCheck className="h-4 w-4" />
-              Browse Files
-            </Button>
-          </div>
+          </>
         )}
       </div>
 
-      {selectedFile && !isLoading && (
-        <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-md text-sm">
-          <FileCheck className="h-4 w-4 text-primary" />
-          <span className="flex-1 truncate">{selectedFile.name}</span>
-          <span className="text-xs text-muted-foreground">
-            {formatFileSize(selectedFile.size)}
-          </span>
-        </div>
-      )}
+      <Button
+        type="button"
+        className={
+          compact ? "shrink-0 lg:mt-5 lg:min-w-[9rem]" : "mt-5 min-w-[9rem]"
+        }
+        onClick={(event) => {
+          // The zone itself also opens the picker; don't open it twice.
+          event.stopPropagation();
+          open();
+        }}
+        disabled={isUploading}
+      >
+        {isUploading ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
+            Uploading
+          </>
+        ) : (
+          "Choose a file"
+        )}
+      </Button>
     </div>
   );
 }

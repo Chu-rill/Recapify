@@ -1,3 +1,4 @@
+import { useDocumentTitle } from "@/lib/use-document-title";
 import { useState, useEffect } from "react";
 import {
   InputOTP,
@@ -12,6 +13,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../lib/store";
 
 const Otp = () => {
+  useDocumentTitle("Check your email");
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
@@ -30,12 +32,12 @@ const Otp = () => {
 
   const handleVerify = async () => {
     if (!user?.email) {
-      toast.error("Email session expired. Please sign up again.");
+      toast.error("Your sign-up session expired. Please sign up again.");
       navigate("/signup");
       return;
     }
     if (otp.length !== 6) {
-      toast.error("Please enter a valid 6-digit OTP");
+      toast.error("Enter the 6-digit code from your email.");
       return;
     }
 
@@ -43,10 +45,10 @@ const Otp = () => {
     try {
       await validateOTP(user.email, otp);
 
-      toast.success("OTP verified successfully!");
+      toast.success("Email verified");
       navigate("/dashboard");
     } catch (error) {
-      toast.error("An error occurred during verification");
+      toast.error("That code didn't work. Check it and try again, or send a new code.");
     } finally {
       setLoading(false);
     }
@@ -54,7 +56,7 @@ const Otp = () => {
 
   const handleResendOTP = async () => {
     if (!user?.email) {
-      toast.error("Email session expired. Please sign up again.");
+      toast.error("Your sign-up session expired. Please sign up again.");
       navigate("/signup");
       return;
     }
@@ -66,28 +68,34 @@ const Otp = () => {
     setResending(true);
     try {
       await resendOTP(user.email);
-      toast.success("OTP has been resent to your email!");
+      toast.success("We sent a new code to your email.");
       setCountdown(30); // Start 30 second countdown
       setOtp(""); // Clear the OTP input
     } catch (error) {
-      toast.error("Failed to resend OTP. Please try again.");
+      toast.error("We couldn't send a new code. Please try again.");
     } finally {
       setResending(false);
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen dark:bg-black">
-      <Card className="w-full max-w-sm p-6 shadow-lg">
+    <div className="flex items-center justify-center min-h-[70vh] p-4">
+      <Card className="w-full max-w-sm p-6 border-foreground shadow-none">
         <CardContent className="space-y-6">
           <div className="text-center">
-            <h2 className="text-2xl font-semibold">Enter OTP</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              A 6-digit code was sent to your email.
+            <h1 className="text-panel font-semibold">Check your email</h1>
+            <p className="text-body text-muted-foreground mt-1">
+              We sent you a 6-digit code. Enter it to verify your email.
             </p>
           </div>
 
-          <InputOTP maxLength={6} value={otp} onChange={(val) => setOtp(val)}>
+          <InputOTP
+            maxLength={6}
+            value={otp}
+            onChange={(val) => setOtp(val)}
+            aria-label="6-digit code from your email"
+            containerClassName="justify-center"
+          >
             <InputOTPGroup>
               <InputOTPSlot index={0} />
               <InputOTPSlot index={1} />
@@ -102,28 +110,28 @@ const Otp = () => {
           </InputOTP>
 
           <Button
-            className="w-full bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white cursor-pointer"
+            className="w-full cursor-pointer"
             onClick={handleVerify}
             disabled={otp.length < 6 || loading}
           >
-            {loading ? "Verifying..." : "Verify OTP"}
+            {loading ? "Verifying…" : "Verify code"}
           </Button>
 
           <div className="text-center pt-4">
-            <p className="text-sm text-muted-foreground mb-2">
+            <p className="text-body text-muted-foreground mb-2">
               Didn't receive the code?
             </p>
             <Button
               variant="link"
-              className="text-blue-600 hover:text-violet-600 font-semibold p-0 h-auto"
+              className="text-foreground underline font-semibold p-0 h-auto"
               onClick={handleResendOTP}
               disabled={countdown > 0 || resending}
             >
               {resending
                 ? "Sending..."
                 : countdown > 0
-                ? `Resend OTP in ${countdown}s`
-                : "Resend OTP"}
+                ? `Send a new code in ${countdown}s`
+                : "Send a new code"}
             </Button>
           </div>
         </CardContent>

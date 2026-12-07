@@ -45,7 +45,7 @@ export const useAuthStore = create<AuthState>()(
             });
           } catch (error) {
             const message =
-              error instanceof Error ? error.message : "Login failed";
+              error instanceof Error ? error.message : "We couldn't log you in";
             set({ error: message, isLoading: false });
             throw error;
           }
@@ -59,7 +59,7 @@ export const useAuthStore = create<AuthState>()(
             // The actual authentication happens in the callback
           } catch (error) {
             const message =
-              error instanceof Error ? error.message : "Google login failed";
+              error instanceof Error ? error.message : "We couldn't log you in with Google";
             set({ error: message, isLoading: false });
             throw error;
           }
@@ -202,15 +202,37 @@ interface DocumentState {
   documents: Document[];
   currentDocument: Document | null;
   currentSummary: Summary | null;
+  /** True only while the first fetch runs and nothing is on screen yet. */
   isLoading: boolean;
+  /** True while a background refresh runs; existing content stays visible. */
+  isRefreshing: boolean;
+  /** Set once a fetch has succeeded, so later fetches never blank the list. */
+  hasLoaded: boolean;
+  isUploading: boolean;
+  /** Id of the document whose delete request is in flight. */
+  deletingId: string | null;
+  /** Ids of documents with a summary request in flight (after upload or on retry). */
+  retryingIds: string[];
+  /** Message from the last failed list fetch, cleared on success. */
+  loadError: string | null;
   error: string | null;
   uploadProgress: number;
   fetchDocuments: () => Promise<Document[]>;
   uploadDocument: (file: File) => Promise<Document>;
+  retrySummary: (documentId: string) => Promise<void>;
   fetchSummary: (documentId: string) => Promise<Summary>;
   deleteDocument: (documentId: string) => Promise<void>;
   resetState: () => void;
 }
+
+const setDocumentStatus = (
+  documents: Document[],
+  documentId: string,
+  processingStatus: Document["processingStatus"]
+) =>
+  documents.map((doc) =>
+    doc.id === documentId ? { ...doc, processingStatus } : doc
+  );
 
 export const useDocumentStore = create<DocumentState>()(
   devtools((set, get) => ({
@@ -218,30 +240,60 @@ export const useDocumentStore = create<DocumentState>()(
     currentDocument: null,
     currentSummary: null,
     isLoading: false,
+    isRefreshing: false,
+    hasLoaded: false,
+    isUploading: false,
+    deletingId: null,
+    retryingIds: [],
+    loadError: null,
     error: null,
     uploadProgress: 0,
 
     fetchDocuments: async () => {
-      set({ isLoading: true, error: null });
+      // A refresh with content already on screen must never replace it with a spinner.
+      const background = get().hasLoaded;
+      set(background ? { isRefreshing: true } : { isLoading: true, loadError: null });
       try {
         const response = await import("../services/documents").then((module) =>
           module.documentService.getAllDocuments()
         );
 
-        const documents = response.data.data;
-        set({ documents, isLoading: false });
+        const retrying = get().retryingIds;
+        const fetched = Array.isArray(response.data.data)
+          ? response.data.data
+          : [];
+        // A retry in flight stays "processing" even if the server hasn't caught up yet.
+        const documents = fetched.map((doc) =>
+          retrying.includes(doc.id)
+            ? { ...doc, processingStatus: "PROCESSING" as const }
+            : doc
+        );
+        set({
+          documents,
+          isLoading: false,
+          isRefreshing: false,
+          hasLoaded: true,
+          loadError: null,
+        });
 
         return documents;
       } catch (error) {
         const message =
           error instanceof Error ? error.message : "Failed to fetch documents";
-        set({ error: message, isLoading: false });
+        set({
+          isLoading: false,
+          isRefreshing: false,
+          // A failed background refresh keeps the list; only a failed first load is shown.
+          loadError: background ? get().loadError : message,
+          error: message,
+        });
         throw error;
       }
     },
 
     uploadDocument: async (file: File) => {
-      set({ isLoading: true, error: null, uploadProgress: 0 });
+      set({ isUploading: true, error: null, uploadProgress: 0 });
+      let document: Document;
       try {
         const response = await import("../services/documents").then(
           (module) =>
@@ -249,72 +301,106 @@ export const useDocumentStore = create<DocumentState>()(
               set({ uploadProgress: progress })
             )
         );
-        const document = response.data;
+        // We start summarizing right away, whatever status the upload reports.
+        document = { ...response.data, processingStatus: "PROCESSING" };
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : "Failed to upload document";
+        set({ error: message, isUploading: false, uploadProgress: 0 });
+        throw error;
+      }
 
-        // Update documents list
-        const documents = [...get().documents, document];
-        set({
-          documents,
-          currentDocument: document,
-          isLoading: false,
-          uploadProgress: 100,
-        });
+      // Newest first, so it lands in view; summarizing continues in the background.
+      set({
+        documents: [
+          document,
+          ...get().documents.filter((doc) => doc.id !== document.id),
+        ],
+        currentDocument: document,
+        isUploading: false,
+        uploadProgress: 0,
+        hasLoaded: true,
+        retryingIds: [...get().retryingIds, document.id],
+      });
 
-        // Generate summary immediately after upload
-        try {
-          const summary = await import("../services/summary").then((module) =>
-            module.summaryService.createSummary(document.id)
-          );
+      import("../services/summary")
+        .then((module) => module.summaryService.createSummary(document.id))
+        .then((summary) => {
           set({ currentSummary: summary });
-        } catch (summaryError) {
+        })
+        .catch((summaryError) => {
           const message =
             summaryError instanceof Error
               ? summaryError.message
               : "Failed to generate summary";
-          set({ error: message });
-          // toast.error(message); // Notify user about summary generation failure
-        }
+          set({
+            error: message,
+            documents: setDocumentStatus(get().documents, document.id, "FAILED"),
+          });
+        })
+        .finally(() => {
+          set({
+            retryingIds: get().retryingIds.filter((id) => id !== document.id),
+          });
+          get().fetchDocuments().catch(() => undefined);
+        });
 
-        return document;
+      return document;
+    },
+
+    retrySummary: async (documentId: string) => {
+      const previous = get().documents.find((doc) => doc.id === documentId)
+        ?.processingStatus;
+      set({
+        retryingIds: [...get().retryingIds, documentId],
+        documents: setDocumentStatus(get().documents, documentId, "PROCESSING"),
+      });
+      try {
+        await useSummaryStore.getState().generateSummary(documentId);
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : "Failed to upload document";
-        set({ error: message, isLoading: false, uploadProgress: 0 });
+        set({
+          documents: setDocumentStatus(
+            get().documents,
+            documentId,
+            previous ?? "FAILED"
+          ),
+        });
         throw error;
+      } finally {
+        set({
+          retryingIds: get().retryingIds.filter((id) => id !== documentId),
+        });
+        get().fetchDocuments().catch(() => undefined);
       }
     },
 
     fetchSummary: async (documentId: string) => {
-      set({ isLoading: true, error: null });
+      set({ error: null });
       try {
         const { data: summary } = await import("../services/documents").then(
           (module) => module.documentService.getSummary(documentId)
         );
 
-        set({ currentSummary: summary, isLoading: false });
+        set({ currentSummary: summary });
         return summary;
       } catch (error) {
         const message =
           error instanceof Error ? error.message : "Failed to fetch summary";
-        set({ error: message, isLoading: false });
+        set({ error: message });
         throw error;
       }
     },
 
     deleteDocument: async (documentId: string) => {
-      set({ isLoading: true, error: null });
+      set({ deletingId: documentId, error: null });
       try {
         await import("../services/documents").then((module) =>
           module.documentService.deleteDocument(documentId)
         );
 
-        // Update documents list
-        const documents = get().documents.filter(
-          (doc) => doc.id !== documentId
-        );
         set({
-          documents,
-          isLoading: false,
+          documents: get().documents.filter((doc) => doc.id !== documentId),
+          deletingId: null,
           // Clear current document and summary if they match the deleted document
           currentDocument:
             get().currentDocument?.id === documentId
@@ -325,10 +411,16 @@ export const useDocumentStore = create<DocumentState>()(
               ? null
               : get().currentSummary,
         });
+        // Its recaps were deleted server-side too.
+        useAudioStore.setState({
+          audioList: useAudioStore
+            .getState()
+            .audioList.filter((audio) => audio.documentId !== documentId),
+        });
       } catch (error) {
         const message =
           error instanceof Error ? error.message : "Failed to delete document";
-        set({ error: message, isLoading: false });
+        set({ error: message, deletingId: null });
         throw error;
       }
     },
@@ -339,6 +431,12 @@ export const useDocumentStore = create<DocumentState>()(
         currentDocument: null,
         currentSummary: null,
         isLoading: false,
+        isRefreshing: false,
+        hasLoaded: false,
+        isUploading: false,
+        deletingId: null,
+        retryingIds: [],
+        loadError: null,
         error: null,
         uploadProgress: 0,
       });
@@ -350,6 +448,12 @@ interface AudioState {
   audioList: Audio[];
   currentAudio: Audio | null;
   isLoading: boolean;
+  /** True only while the first list fetch runs. */
+  isListLoading: boolean;
+  hasLoaded: boolean;
+  loadError: string | null;
+  /** Id of the recap whose delete request is in flight. */
+  deletingId: string | null;
   error: string | null;
   fetchAudioList: () => Promise<Audio[]>;
   generateAudio: (summaryId: string) => Promise<Audio>;
@@ -363,24 +467,38 @@ export const useAudioStore = create<AudioState>()(
     audioList: [],
     currentAudio: null,
     isLoading: false,
+    isListLoading: false,
+    hasLoaded: false,
+    loadError: null,
+    deletingId: null,
     error: null,
 
     fetchAudioList: async () => {
-      set({ isLoading: true, error: null });
+      const background = get().hasLoaded;
+      if (!background) set({ isListLoading: true, loadError: null });
       try {
         const { data: audioList } = await audioService.getAllAudio();
 
         // Ensure audioList is an array even if undefined/null
         const safeAudioList = Array.isArray(audioList) ? audioList : [];
-        set({ audioList: safeAudioList, isLoading: false });
+        set({
+          audioList: safeAudioList,
+          isListLoading: false,
+          hasLoaded: true,
+          loadError: null,
+        });
         return safeAudioList;
       } catch (error) {
         const message =
           error instanceof Error ? error.message : "Failed to fetch audio list";
         console.error("Error fetching audio list:", error);
-        // Set empty array on error instead of throwing
-        set({ audioList: [], error: message, isLoading: false });
-        return [];
+        // Keep whatever is on screen; only a failed first load is reported.
+        set({
+          isListLoading: false,
+          error: message,
+          loadError: background ? get().loadError : message,
+        });
+        return get().audioList;
       }
     },
 
@@ -390,7 +508,7 @@ export const useAudioStore = create<AudioState>()(
         const { data: audio } = await audioService.generateAudio(summaryId);
 
         // Update audio list
-        const audioList = [...get().audioList, audio];
+        const audioList = [audio, ...get().audioList];
         set({
           audioList,
           currentAudio: audio,
@@ -422,7 +540,7 @@ export const useAudioStore = create<AudioState>()(
     },
 
     deleteAudio: async (audioId: string) => {
-      set({ isLoading: true, error: null });
+      set({ deletingId: audioId, error: null });
       try {
         await audioService.deleteAudio(audioId);
 
@@ -432,7 +550,7 @@ export const useAudioStore = create<AudioState>()(
         );
         set({
           audioList,
-          isLoading: false,
+          deletingId: null,
           // Clear current audio if it matches the deleted audio
           currentAudio:
             get().currentAudio?.id === audioId ? null : get().currentAudio,
@@ -440,7 +558,7 @@ export const useAudioStore = create<AudioState>()(
       } catch (error) {
         const message =
           error instanceof Error ? error.message : "Failed to delete audio";
-        set({ error: message, isLoading: false });
+        set({ error: message, deletingId: null });
         throw error;
       }
     },
@@ -450,6 +568,10 @@ export const useAudioStore = create<AudioState>()(
         audioList: [],
         currentAudio: null,
         isLoading: false,
+        isListLoading: false,
+        hasLoaded: false,
+        loadError: null,
+        deletingId: null,
         error: null,
       });
     },

@@ -14,7 +14,9 @@ export default defineConfig({
     host: true,
   },
   build: {
-    sourcemap: true,
+    // No maps in the deployed folder. Build with SOURCEMAP=1 to write unlinked
+    // maps for uploading to an error tracker (then keep them out of the deploy).
+    sourcemap: process.env.SOURCEMAP ? "hidden" : false,
     rollupOptions: {
       output: {
         manualChunks: {

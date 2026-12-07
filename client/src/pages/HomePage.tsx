@@ -1,134 +1,109 @@
-import { useNavigate } from "react-router-dom";
+import { useDocumentTitle } from "@/lib/use-document-title";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/lib/store";
-import { Upload, Headphones, Sparkles } from "lucide-react";
+import { Cover, type CoverState } from "@/components/documents/Cover";
+import { EditionSteps } from "@/components/documents/EditionSteps";
+
+// A sample shelf: how a library reads at a glance. Labelled as a sample on the page.
+const SHELF: { no: number; title: string; state: CoverState; label: string }[] = [
+  { no: 1, title: "Thinking in Systems ch1-3", state: "listen", label: "Read & listen" },
+  { no: 2, title: "Q3 Board Update", state: "ready", label: "Ready to read" },
+  { no: 3, title: "lecture-notes-week7", state: "summarizing", label: "Summarizing…" },
+];
 
 export default function HomePage() {
-  const navigate = useNavigate();
+  useDocumentTitle("Summaries you can listen to");
   const { isAuthenticated } = useAuthStore();
+  const primary = isAuthenticated
+    ? { to: "/dashboard", label: "Go to your library" }
+    : { to: "/signup", label: "Get started free" };
 
   return (
-    <div className="flex flex-col">
-      {/* Hero Section */}
-      <section className="relative pt-24 pb-16 md:pt-32 md:pb-24 overflow-hidden bg-gradient-to-b from-background to-background/95">
-        <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
-        <div className="container px-4 md:px-6 relative">
-          <div className="flex flex-col items-center text-center space-y-8">
-            <div className="space-y-4 max-w-4xl">
-              <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent leading-tight">
-                Transform Documents into Audio Summaries with AI
-              </h1>
-              <p className="mx-auto max-w-[700px] text-muted-foreground text-lg md:text-xl leading-relaxed">
-                Upload documents, get AI-powered summaries, and listen to them
-                on the go. Save time and increase productivity with Recapify.
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-center">
-              <Button
-                size="lg"
-                className="bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-lg px-8 py-6"
-                onClick={() =>
-                  navigate(isAuthenticated ? "/dashboard" : "/signup")
-                }
-              >
-                {isAuthenticated ? "Go to Dashboard" : "Get Started Free"}
+    <>
+      <section className="border-b bg-card">
+        <div className="container grid grid-cols-1 items-center gap-14 py-16 md:py-24 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div>
+            <h1 className="max-w-[14ch] text-display font-semibold">
+              Summaries you can listen to.
+            </h1>
+            <p className="mt-6 max-w-[48ch] text-lead text-muted-foreground">
+              Upload a PDF, Word file or plain text. Recapify writes a short
+              summary with the key points, and can read it to you as an audio
+              recap.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                <Link to={primary.to}>{primary.label}</Link>
               </Button>
-
               {!isAuthenticated && (
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="text-lg px-8 py-6"
-                  onClick={() => navigate("/login")}
-                >
-                  Sign In
+                <Button asChild size="lg" variant="outline">
+                  <Link to="/login">Log in</Link>
                 </Button>
               )}
             </div>
           </div>
+
+          <figure aria-label="A sample library" className="min-w-0">
+            <ul className="flex items-end gap-5 sm:gap-8">
+              {SHELF.map((item) => (
+                <li key={item.no} className="min-w-0 flex-1">
+                  <Cover
+                    state={item.state}
+                    className="h-auto w-full max-w-[150px] aspect-[5/7]"
+                  />
+                  <p className="mt-3 text-meta text-muted-foreground tabular-nums">
+                    No.&nbsp;{item.no}
+                  </p>
+                  <p className="truncate font-semibold" title={item.title}>
+                    {item.title}
+                  </p>
+                  <p
+                    className={
+                      item.state === "listen"
+                        ? "text-meta font-semibold text-listen-text"
+                        : item.state === "summarizing"
+                          ? "text-meta font-semibold text-edition-text"
+                          : "text-meta text-muted-foreground"
+                    }
+                  >
+                    {item.label}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <figcaption className="mt-5 text-meta text-muted-foreground">
+              A sample library. Every document becomes a numbered edition: its
+              bands show whether it's ready to read and whether you can listen.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-16 md:py-24 bg-muted/30">
-        <div className="container px-4 md:px-6">
-          <div className="flex flex-col items-center justify-center space-y-8 text-center">
-            <div className="space-y-3 max-w-3xl">
-              <h2 className="text-3xl font-bold tracking-tighter md:text-5xl">
-                How It Works
-              </h2>
-              <p className="mx-auto max-w-[700px] text-muted-foreground text-lg md:text-xl">
-                Our powerful AI technology makes document summarization and
-                audio conversion simple.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mt-8 w-full max-w-6xl">
-              <div className="flex flex-col items-center space-y-4 p-8 bg-card rounded-xl border border-border/50 shadow-sm hover:shadow-md transition-shadow">
-                <div className="p-4 rounded-full bg-gradient-to-br from-blue-500 to-blue-600">
-                  <Upload className="h-7 w-7 text-white" />
-                </div>
-                <h3 className="text-xl font-bold">Upload</h3>
-                <p className="text-muted-foreground text-center leading-relaxed">
-                  Upload any document in seconds. We support PDFs, Word docs,
-                  and more.
-                </p>
-              </div>
-
-              <div className="flex flex-col items-center space-y-4 p-8 bg-card rounded-xl border border-border/50 shadow-sm hover:shadow-md transition-shadow">
-                <div className="p-4 rounded-full bg-gradient-to-br from-purple-500 to-purple-600">
-                  <Sparkles className="h-7 w-7 text-white" />
-                </div>
-                <h3 className="text-xl font-bold">Summarize</h3>
-                <p className="text-muted-foreground text-center leading-relaxed">
-                  Our AI extracts the key points and creates concise, accurate
-                  summaries.
-                </p>
-              </div>
-
-              <div className="flex flex-col items-center space-y-4 p-8 bg-card rounded-xl border border-border/50 shadow-sm hover:shadow-md transition-shadow">
-                <div className="p-4 rounded-full bg-gradient-to-br from-orange-500 to-orange-600">
-                  <Headphones className="h-7 w-7 text-white" />
-                </div>
-                <h3 className="text-xl font-bold">Listen</h3>
-                <p className="text-muted-foreground text-center leading-relaxed">
-                  Convert summaries to audio and listen anytime, anywhere, on
-                  any device.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+      <section aria-labelledby="how-heading" className="container py-16 md:py-24">
+        <h2
+          id="how-heading"
+          className="border-t-2 border-foreground pt-5 text-title font-semibold"
+        >
+          How it works
+        </h2>
+        <EditionSteps className="mt-10" />
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 md:py-32">
-        <div className="container px-4 md:px-6">
-          <div className="flex flex-col items-center justify-center space-y-8 text-center max-w-4xl mx-auto">
-            <div className="space-y-4">
-              <h2 className="text-3xl font-bold tracking-tighter md:text-5xl">
-                Ready to save time and boost productivity?
-              </h2>
-              <p className="mx-auto max-w-[600px] text-muted-foreground text-lg md:text-xl leading-relaxed">
-                Join thousands of professionals who use Recapify to consume
-                information more efficiently.
-              </p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-center pt-4">
-              <Button
-                size="lg"
-                className="bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-lg px-8 py-6"
-                onClick={() =>
-                  navigate(isAuthenticated ? "/dashboard" : "/signup")
-                }
-              >
-                {isAuthenticated ? "Go to Dashboard" : "Start for Free"}
-              </Button>
-            </div>
-          </div>
+      <section className="container">
+        <div className="flex flex-col gap-6 bg-edition px-6 py-10 text-edition-ink sm:px-10 md:flex-row md:items-center md:justify-between">
+          <h2 className="max-w-[22ch] text-title font-semibold">
+            Start your library with the next long read.
+          </h2>
+          <Button
+            asChild
+            size="lg"
+            className="shrink-0 bg-edition-ink text-edition hover:bg-edition-ink/85"
+          >
+            <Link to={primary.to}>{primary.label}</Link>
+          </Button>
         </div>
       </section>
-    </div>
+    </>
   );
 }

@@ -1,0 +1,635 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T20:44:05Z",
+  "title": "Design System: Recapify",
+  "seededFrom": {
+    "world": "Pocket Edition",
+    "seed": "seed:67274521e59a003d",
+    "form": "mid-century colour-banded paperback series"
+  },
+  "extensions": {
+    "colorMeta": {
+      "edition-orange": {
+        "role": "primary",
+        "displayName": "Edition Orange",
+        "canonical": "hsl(21 82% 51%)",
+        "hex": "#E9631C",
+        "tonalRamp": [
+          "#382115",
+          "#6A3316",
+          "#A24310",
+          "#D15715",
+          "#EC7A3C",
+          "#F1A074",
+          "#EFC8B3",
+          "#F8F1EC"
+        ]
+      },
+      "edition-orange-text": {
+        "role": "primary",
+        "displayName": "Edition Orange Text",
+        "canonical": "hsl(21 85% 36%)",
+        "hex": "#AA440E",
+        "tonalRamp": [
+          "#382114",
+          "#6B3314",
+          "#A5420D",
+          "#D45511",
+          "#EF7939",
+          "#F49F71",
+          "#F0C8B2",
+          "#F8F0EC"
+        ]
+      },
+      "listen-green": {
+        "role": "secondary",
+        "displayName": "Listen Green",
+        "canonical": "hsl(163 57% 27%)",
+        "hex": "#1E6C56",
+        "tonalRamp": [
+          "#1A322B",
+          "#235D4C",
+          "#268C6F",
+          "#31B48F",
+          "#57D1AE",
+          "#87DEC5",
+          "#BCE6DA",
+          "#EEF6F4"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "hsl(0 0% 10%)",
+        "hex": "#1A1A1A",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#949494",
+          "#B2B2B2",
+          "#D1D1D1",
+          "#F2F2F2"
+        ]
+      },
+      "cover-stock": {
+        "role": "neutral",
+        "displayName": "Cover Stock",
+        "canonical": "hsl(0 0% 100%)",
+        "hex": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#949494",
+          "#B2B2B2",
+          "#D1D1D1",
+          "#F2F2F2"
+        ]
+      },
+      "shelf-paper": {
+        "role": "neutral",
+        "displayName": "Shelf Paper",
+        "canonical": "hsl(220 14% 98%)",
+        "hex": "#F9FAFB",
+        "tonalRamp": [
+          "#21252B",
+          "#383D48",
+          "#4E5664",
+          "#646E81",
+          "#868FA1",
+          "#A9AFBC",
+          "#CBCFD7",
+          "#F1F2F4"
+        ]
+      },
+      "pale-board": {
+        "role": "neutral",
+        "displayName": "Pale Board",
+        "canonical": "hsl(220 6% 94%)",
+        "hex": "#EFEFF1",
+        "tonalRamp": [
+          "#242628",
+          "#3C3F43",
+          "#54585E",
+          "#6D7179",
+          "#8E929A",
+          "#AEB1B7",
+          "#CFD0D4",
+          "#F2F2F3"
+        ]
+      },
+      "faded-ink": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "hsl(220 5% 36%)",
+        "hex": "#575A60",
+        "tonalRamp": [
+          "#232529",
+          "#3B3E44",
+          "#535760",
+          "#6A707B",
+          "#8C919C",
+          "#ADB1B8",
+          "#CED0D4",
+          "#F1F2F3"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "hsl(220 6% 86%)",
+        "hex": "#D9DBDD",
+        "tonalRamp": [
+          "#242628",
+          "#3C3F43",
+          "#54585E",
+          "#6D7179",
+          "#8E929A",
+          "#AEB1B7",
+          "#CFD0D4",
+          "#F2F2F3"
+        ]
+      },
+      "field-rule": {
+        "role": "neutral",
+        "displayName": "Field Rule",
+        "canonical": "hsl(220 5% 56%)",
+        "hex": "#898D94",
+        "tonalRamp": [
+          "#242628",
+          "#3D3F43",
+          "#55585E",
+          "#6D7178",
+          "#8F9299",
+          "#AFB1B6",
+          "#CFD0D3",
+          "#F2F2F3"
+        ]
+      },
+      "misprint-red": {
+        "role": "error",
+        "displayName": "Misprint Red",
+        "canonical": "hsl(4 71% 41%)",
+        "hex": "#B3281E",
+        "tonalRamp": [
+          "#351917",
+          "#64201C",
+          "#99221A",
+          "#C42C21",
+          "#E05248",
+          "#E9837C",
+          "#EBBBB7",
+          "#F7EEED"
+        ]
+      },
+      "night-stock": {
+        "role": "neutral",
+        "displayName": "Night Stock",
+        "canonical": "hsl(220 9% 8%)",
+        "hex": "#151514",
+        "tonalRamp": [
+          "#272726",
+          "#41413E",
+          "#5C5C57",
+          "#76766F",
+          "#979791",
+          "#B5B5B0",
+          "#D2D2D0",
+          "#F2F2F2"
+        ]
+      },
+      "night-cover": {
+        "role": "neutral",
+        "displayName": "Night Cover",
+        "canonical": "hsl(220 8% 11%)",
+        "hex": "#1D1D1B",
+        "tonalRamp": [
+          "#272725",
+          "#42423E",
+          "#5D5D56",
+          "#77776E",
+          "#989890",
+          "#B6B6AF",
+          "#D3D3D0",
+          "#F3F3F2"
+        ]
+      },
+      "night-board": {
+        "role": "neutral",
+        "displayName": "Night Board",
+        "canonical": "hsl(220 7% 15%)",
+        "hex": "#282725",
+        "tonalRamp": [
+          "#272725",
+          "#42403E",
+          "#5D5A56",
+          "#77746E",
+          "#989590",
+          "#B6B4AF",
+          "#D3D2D0",
+          "#F3F2F2"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "hsl(220 14% 93%)",
+        "hex": "#F1EEE9",
+        "tonalRamp": [
+          "#2B2722",
+          "#4B4235",
+          "#6D5E46",
+          "#8C795A",
+          "#AB997C",
+          "#C3B6A2",
+          "#D9D3C9",
+          "#F4F3F1"
+        ]
+      },
+      "night-faded-ink": {
+        "role": "neutral",
+        "displayName": "Night Faded Ink",
+        "canonical": "hsl(220 7% 66%)",
+        "hex": "#A9A59E",
+        "tonalRamp": [
+          "#282725",
+          "#43413D",
+          "#5F5B54",
+          "#7A756C",
+          "#9A968D",
+          "#B7B4AE",
+          "#D3D2CF",
+          "#F3F2F2"
+        ]
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "hsl(220 7% 21%)",
+        "hex": "#353431",
+        "tonalRamp": [
+          "#272725",
+          "#42413E",
+          "#5D5B56",
+          "#77756E",
+          "#989690",
+          "#B6B4AF",
+          "#D3D2D0",
+          "#F3F2F2"
+        ]
+      },
+      "night-field-rule": {
+        "role": "neutral",
+        "displayName": "Night Field Rule",
+        "canonical": "hsl(220 5% 46%)",
+        "hex": "#75726C",
+        "tonalRamp": [
+          "#282725",
+          "#42413D",
+          "#5D5B56",
+          "#77756E",
+          "#989690",
+          "#B6B4AF",
+          "#D3D2CF",
+          "#F3F3F2"
+        ]
+      },
+      "night-edition-orange": {
+        "role": "primary",
+        "displayName": "Night Edition Orange",
+        "canonical": "hsl(21 82% 54%)",
+        "hex": "#EA6D2A",
+        "tonalRamp": [
+          "#382115",
+          "#6A3316",
+          "#A24310",
+          "#D15715",
+          "#EC7A3C",
+          "#F1A074",
+          "#EFC8B3",
+          "#F8F1EC"
+        ]
+      },
+      "night-edition-orange-text": {
+        "role": "primary",
+        "displayName": "Night Edition Orange Text",
+        "canonical": "hsl(22 88% 64%)",
+        "hex": "#F48E52",
+        "tonalRamp": [
+          "#392114",
+          "#6D3413",
+          "#A8440B",
+          "#D8580E",
+          "#F27B36",
+          "#F6A16F",
+          "#F1C8B1",
+          "#F8F1EC"
+        ]
+      },
+      "night-listen-green": {
+        "role": "secondary",
+        "displayName": "Night Listen Green",
+        "canonical": "hsl(162 42% 46%)",
+        "hex": "#369679",
+        "tonalRamp": [
+          "#1C302A",
+          "#285849",
+          "#2F836A",
+          "#3DA988",
+          "#62C6A8",
+          "#8FD6C1",
+          "#C0E2D8",
+          "#EFF6F4"
+        ]
+      },
+      "night-listen-green-text": {
+        "role": "secondary",
+        "displayName": "Night Listen Green Text",
+        "canonical": "hsl(162 50% 56%)",
+        "hex": "#57C7A5",
+        "tonalRamp": [
+          "#1C312A",
+          "#26594A",
+          "#2D866B",
+          "#39AC8A",
+          "#5EC9A9",
+          "#8CD9C2",
+          "#BFE3D8",
+          "#EFF6F4"
+        ]
+      },
+      "night-misprint-red": {
+        "role": "error",
+        "displayName": "Night Misprint Red",
+        "canonical": "hsl(3 74% 62%)",
+        "hex": "#E65E56",
+        "tonalRamp": [
+          "#361817",
+          "#651E1A",
+          "#9B1E17",
+          "#C8261E",
+          "#E34D45",
+          "#EB807A",
+          "#ECB9B6",
+          "#F7EEED"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home hero only; fluid 48px to 72px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Home section heads; fluid 30px to 36px."
+      },
+      "page": {
+        "displayName": "Page",
+        "purpose": "Every product page h1; fluid 36px to 44px, identical on every page."
+      },
+      "panel": {
+        "displayName": "Panel",
+        "purpose": "H1 inside a framed auth panel; 28px."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Section heads on a 2px ink rule; 24px."
+      },
+      "entry": {
+        "displayName": "Entry",
+        "purpose": "Document and recap names in lists, dropzone prompts; 18px."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "In short summary, hero subhead, single-message states; 20px."
+      },
+      "read": {
+        "displayName": "Read",
+        "purpose": "Full summary, key points, definition lists; 17px at 1.7, max 68ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Excerpts, descriptions, step copy, nav, tabs; 16px, the prose floor."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Edition line, counts, timestamps, captions, form hints and errors; 14px tabular."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-layer",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "Stock soft shadow on dropdown menus, popovers and toasts only; page surfaces stay flat."
+      }
+    ],
+    "motion": [
+      {
+        "name": "band-fill",
+        "value": "700ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "A finished summary's cover bands wipe in solid, left to right, once (clip-path inset). Off under reduced motion."
+      },
+      {
+        "name": "control-state",
+        "value": "150ms ease (transition-colors)",
+        "purpose": "Hover and focus colour changes on buttons, tabs, rows and inputs."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ],
+    "theme": {
+      "mode": "system",
+      "manualToggle": true,
+      "darkClass": ".dark",
+      "storageKey": "recapify-theme"
+    },
+    "font": {
+      "family": "Cabin",
+      "source": "self-hosted variable woff2, /fonts/cabin-*.woff2, weights 400-700, roman and italic",
+      "standInFor": "Gill Sans lineage",
+      "fallback": "Cabin Fallback: local Arial with size-adjust 94%, ascent-override 102%, descent-override 26.5%, line-gap-override 0%"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink-filled main action, such as Choose a file.",
+      "html": "<button class=\"ds-btn-primary\">Choose a file</button>",
+      "css": ":host{--ink:hsl(0 0% 10%);--stock:hsl(0 0% 100%);--paper:hsl(220 14% 98%);--board:hsl(220 6% 94%);--faded:hsl(220 5% 36%);--hair:hsl(220 6% 86%);--field:hsl(220 5% 56%);--edition:hsl(21 82% 51%);--edition-text:hsl(21 85% 36%);--listen:hsl(163 57% 27%);--red:hsl(4 71% 41%);} .ds-btn-primary{font-family:Cabin,'Cabin Fallback',sans-serif;display:inline-flex;align-items:center;height:36px;padding:8px 16px;border:0;border-radius:3px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:500;cursor:pointer;transition:background-color .15s;} .ds-btn-primary:hover{background:hsl(0 0% 10% / .85);} .ds-btn-primary:focus-visible{outline:none;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink);}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions such as Retry.",
+      "html": "<button class=\"ds-btn-outline\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg>Retry</button>",
+      "css": ":host{--ink:hsl(0 0% 10%);--stock:hsl(0 0% 100%);--paper:hsl(220 14% 98%);--board:hsl(220 6% 94%);--faded:hsl(220 5% 36%);--hair:hsl(220 6% 86%);--field:hsl(220 5% 56%);--edition:hsl(21 82% 51%);--edition-text:hsl(21 85% 36%);--listen:hsl(163 57% 27%);--red:hsl(4 71% 41%);} .ds-btn-outline{font-family:Cabin,'Cabin Fallback',sans-serif;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid hsl(0 0% 10% / .8);border-radius:3px;background:transparent;color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;transition:background-color .15s;} .ds-btn-outline:hover{background:var(--board);} .ds-btn-outline:focus-visible{outline:none;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink);}"
+    },
+    {
+      "name": "Listen Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Make audio on a ready edition: the outline button in listen green.",
+      "html": "<button class=\"ds-btn ds-btn-listen\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3\"/></svg>Make audio</button>",
+      "css": ":host{--ink:hsl(0 0% 10%);--stock:hsl(0 0% 100%);--paper:hsl(220 14% 98%);--board:hsl(220 6% 94%);--faded:hsl(220 5% 36%);--hair:hsl(220 6% 86%);--field:hsl(220 5% 56%);--edition:hsl(21 82% 51%);--edition-text:hsl(21 85% 36%);--listen:hsl(163 57% 27%);--red:hsl(4 71% 41%);} .ds-btn{font-family:Cabin,'Cabin Fallback',sans-serif;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid;border-radius:3px;background:transparent;font-size:14px;font-weight:500;cursor:pointer;transition:background-color .15s;} .ds-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink);} .ds-btn-listen{border-color:var(--listen);color:var(--listen);} .ds-btn-listen:hover{background:hsl(163 57% 27% / .1);}"
+    },
+    {
+      "name": "Play and Skip Buttons",
+      "kind": "button",
+      "refersTo": "button-play",
+      "description": "The one round button plays an audio recap, flanked by square skip buttons: a 24px rotate arrow at stroke 1.5 with \"10\" inside in 8px bold tabular figures.",
+      "html": "<div class=\"ds-transport\"><button class=\"ds-btn-skip\" aria-label=\"Back 10 seconds\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg><span>10</span></button><button class=\"ds-btn-play\" aria-label=\"Play\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"6 3 20 12 6 21 6 3\"/></svg></button><button class=\"ds-btn-skip\" aria-label=\"Forward 10 seconds\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/></svg><span>10</span></button></div>",
+      "css": ":host{--ink:hsl(0 0% 10%);--stock:hsl(0 0% 100%);--paper:hsl(220 14% 98%);--board:hsl(220 6% 94%);--faded:hsl(220 5% 36%);--hair:hsl(220 6% 86%);--field:hsl(220 5% 56%);--edition:hsl(21 82% 51%);--edition-text:hsl(21 85% 36%);--listen:hsl(163 57% 27%);--red:hsl(4 71% 41%);} .ds-btn-play{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:9999px;background:var(--listen);color:#fff;cursor:pointer;transition:background-color .15s;} .ds-btn-play:hover{background:hsl(163 57% 27% / .9);} .ds-btn-play:focus-visible{outline:none;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink);} .ds-transport{display:flex;align-items:center;gap:12px;} .ds-btn-skip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:3px;background:transparent;color:var(--ink);cursor:pointer;transition:background-color .15s;} .ds-btn-skip span{position:absolute;font-family:Cabin,'Gill Sans',system-ui,sans-serif;font-size:8px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;} .ds-btn-skip:hover{background:var(--board);} .ds-btn-skip:focus-visible{outline:none;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink);}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Form field on auth and profile screens; the field-rule border holds at least 3:1 against fill and page.",
+      "html": "<input class=\"ds-input\" type=\"email\" placeholder=\"you@example.com\" />",
+      "css": ":host{--ink:hsl(0 0% 10%);--stock:hsl(0 0% 100%);--paper:hsl(220 14% 98%);--board:hsl(220 6% 94%);--faded:hsl(220 5% 36%);--hair:hsl(220 6% 86%);--field:hsl(220 5% 56%);--edition:hsl(21 82% 51%);--edition-text:hsl(21 85% 36%);--listen:hsl(163 57% 27%);--red:hsl(4 71% 41%);} .ds-input{font-family:Cabin,'Cabin Fallback',sans-serif;height:40px;width:280px;padding:4px 12px;border:1px solid var(--field);border-radius:3px;background:var(--stock);color:var(--ink);font-size:16px;transition:border-color .15s;} .ds-input::placeholder{color:var(--faded);} .ds-input:focus-visible{outline:none;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);}"
+    },
+    {
+      "name": "Series Band",
+      "kind": "nav",
+      "refersTo": "series-band",
+      "description": "Full-width orange header on every page, set in ink.",
+      "html": "<header class=\"ds-band\"><span class=\"ds-mark\"><span class=\"ds-mark-cover\"><i></i><b></b><i></i></span>Recapify</span><nav><a href=\"#\">Home</a><a href=\"#\" aria-current=\"page\">Library</a></nav><span class=\"ds-avatar\">CA</span></header>",
+      "css": ":host{--ink:hsl(0 0% 10%);--stock:hsl(0 0% 100%);--paper:hsl(220 14% 98%);--board:hsl(220 6% 94%);--faded:hsl(220 5% 36%);--hair:hsl(220 6% 86%);--field:hsl(220 5% 56%);--edition:hsl(21 82% 51%);--edition-text:hsl(21 85% 36%);--listen:hsl(163 57% 27%);--red:hsl(4 71% 41%);} .ds-band{font-family:Cabin,'Cabin Fallback',sans-serif;display:flex;align-items:center;gap:32px;height:64px;padding:0 32px;background:var(--edition);color:var(--ink);} .ds-mark{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;letter-spacing:-.025em;} .ds-mark-cover{display:flex;flex-direction:column;width:19px;height:26px;border:1.5px solid currentColor;box-sizing:border-box;} .ds-mark-cover i{height:30%;background:currentColor;} .ds-mark-cover b{flex:1;} .ds-band nav{display:flex;gap:28px;} .ds-band a{color:inherit;font-size:16px;font-weight:500;text-decoration:none;text-underline-offset:6px;text-decoration-thickness:2px;} .ds-band a:hover,.ds-band a[aria-current]{text-decoration-line:underline;} .ds-band a:focus-visible{outline:2px solid var(--ink);outline-offset:2px;} .ds-avatar{margin-left:auto;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9999px;background:var(--ink);color:var(--edition);font-size:14px;font-weight:600;}"
+    },
+    {
+      "name": "Edition Tabs",
+      "kind": "chip",
+      "refersTo": "tab",
+      "description": "Ink-framed segments; the active one fills with ink.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Documents <span>12</span></button><button role=\"tab\" aria-selected=\"false\">Audio recaps <span>4</span></button></div>",
+      "css": ":host{--ink:hsl(0 0% 10%);--stock:hsl(0 0% 100%);--paper:hsl(220 14% 98%);--board:hsl(220 6% 94%);--faded:hsl(220 5% 36%);--hair:hsl(220 6% 86%);--field:hsl(220 5% 56%);--edition:hsl(21 82% 51%);--edition-text:hsl(21 85% 36%);--listen:hsl(163 57% 27%);--red:hsl(4 71% 41%);} .ds-tabs{display:inline-flex;border:1px solid var(--ink);} .ds-tabs button{font-family:Cabin,'Cabin Fallback',sans-serif;min-height:36px;padding:0 16px;border:0;background:transparent;color:var(--ink);font-size:16px;font-weight:500;cursor:pointer;transition:background-color .15s;} .ds-tabs button span{margin-left:6px;opacity:.7;font-variant-numeric:tabular-nums;} .ds-tabs button:hover{background:var(--board);} .ds-tabs button[aria-selected=true]{background:var(--ink);color:var(--paper);} .ds-tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}"
+    },
+    {
+      "name": "Edition Cover",
+      "kind": "custom",
+      "refersTo": "cover-md",
+      "description": "Miniature cover whose band form carries state: ready, read and listen, summarizing, waiting, failed.",
+      "html": "<div class=\"ds-covers\"><span class=\"ds-cover\"><i class=\"s\"></i><em></em><i class=\"s\"></i></span><span class=\"ds-cover\"><i class=\"s\"></i><em></em><i class=\"g\"></i></span><span class=\"ds-cover\"><i class=\"st\"></i><em></em><i class=\"st\"></i></span><span class=\"ds-cover dash\"><i class=\"h\"></i><em></em><i class=\"h b\"></i></span><span class=\"ds-cover fail\"><i></i><em></em><i></i></span></div>",
+      "css": ":host{--ink:hsl(0 0% 10%);--stock:hsl(0 0% 100%);--paper:hsl(220 14% 98%);--board:hsl(220 6% 94%);--faded:hsl(220 5% 36%);--hair:hsl(220 6% 86%);--field:hsl(220 5% 56%);--edition:hsl(21 82% 51%);--edition-text:hsl(21 85% 36%);--listen:hsl(163 57% 27%);--red:hsl(4 71% 41%);} .ds-covers{display:flex;gap:16px;} .ds-cover{position:relative;display:flex;flex-direction:column;width:46px;height:62px;border:1px solid var(--ink);background:var(--stock);overflow:hidden;box-sizing:border-box;} .ds-cover i{height:30%;} .ds-cover em{flex:1;margin:0 18%;background:linear-gradient(var(--ink),var(--ink)) left calc(50% - 2px)/100% 1px no-repeat,linear-gradient(hsl(0 0% 10% / .4),hsl(0 0% 10% / .4)) left calc(50% + 2px)/66% 1px no-repeat;} .ds-cover .s{background:var(--edition);} .ds-cover .g{background:var(--listen);} .ds-cover .st{background:repeating-linear-gradient(135deg,var(--edition) 0 3px,var(--stock) 3px 6px);} .ds-cover.dash{border-style:dashed;} .ds-cover .h{border-bottom:1px dashed hsl(0 0% 10% / .6);} .ds-cover .h.b{border-bottom:0;border-top:1px dashed hsl(0 0% 10% / .6);} .ds-cover.fail::after{content:'';position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--red) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px));} .ds-cover:hover .s{animation:ds-fill 700ms cubic-bezier(0.16,1,0.3,1) both;} @keyframes ds-fill{from{clip-path:inset(0 100% 0 0);}to{clip-path:inset(0 0 0 0);}} @media (prefers-reduced-motion:reduce){.ds-cover:hover .s{animation:none;}}"
+    },
+    {
+      "name": "Edition Row",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A ruled list entry: series number, cover, name (breaks after _ - .), nowrap date, excerpt; Delete stays in the trailing column.",
+      "html": "<ul class=\"ds-list\"><li><span class=\"ds-no\">No. 3</span><span class=\"ds-mini\"><i></i><em></em><i class=\"g\"></i></span><div><a href=\"#\">Quarterly_planning-notes_<wbr>2026-12.<wbr>pdf</a><p class=\"ds-line\">PDF · <span class=\"ds-nw\">4 Dec 2026</span> · <b>Read &amp; listen</b></p><p class=\"ds-ex\">The team agreed to ship the reader first, then the audio recap, and to revisit pricing in January.</p></div></li></ul>",
+      "css": ":host{--ink:hsl(0 0% 10%);--stock:hsl(0 0% 100%);--paper:hsl(220 14% 98%);--board:hsl(220 6% 94%);--faded:hsl(220 5% 36%);--hair:hsl(220 6% 86%);--field:hsl(220 5% 56%);--edition:hsl(21 82% 51%);--edition-text:hsl(21 85% 36%);--listen:hsl(163 57% 27%);--red:hsl(4 71% 41%);} .ds-list{font-family:Cabin,'Cabin Fallback',sans-serif;list-style:none;margin:0;padding:0;border-top:2px solid var(--ink);color:var(--ink);max-width:640px;} .ds-list li{display:grid;grid-template-columns:3rem auto 1fr;gap:0 20px;align-items:start;padding:16px 0;border-bottom:1px solid var(--hair);transition:background-color .15s;} .ds-list li:hover{background:var(--stock);} .ds-no{padding-top:4px;font-size:14px;color:var(--faded);font-variant-numeric:tabular-nums;} .ds-mini{display:flex;flex-direction:column;width:46px;height:62px;border:1px solid var(--ink);background:var(--stock);box-sizing:border-box;} .ds-mini i{height:30%;background:var(--edition);} .ds-mini i.g{background:var(--listen);} .ds-mini em{flex:1;} .ds-list a{color:inherit;font-size:18px;font-weight:600;line-height:1.375;text-decoration:none;text-decoration-thickness:2px;} .ds-list a:hover{text-decoration-line:underline;} .ds-list a:focus-visible{outline:2px solid var(--ink);outline-offset:2px;} .ds-line{margin:2px 0 0;font-size:14px;color:var(--faded);font-variant-numeric:tabular-nums;} .ds-line b{color:var(--listen);font-weight:600;} .ds-ex{margin:6px 0 0;font-size:16px;line-height:1.625;color:hsl(0 0% 10% / .8);} .ds-list a{overflow-wrap:break-word;} .ds-nw{white-space:nowrap;}"
+    },
+    {
+      "name": "Definition List",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Account record: faded labels, ink values, hairline-closed rows under a 2px ink rule.",
+      "html": "<section class=\"ds-dl\"><h2>Account</h2><dl><div><dt>Name</dt><dd>Ada Lovelace</dd></div><div><dt>Email</dt><dd>ada@example.com</dd></div><div><dt>Email status</dt><dd><b>Verified</b></dd></div></dl></section>",
+      "css": ":host{--ink:hsl(0 0% 10%);--stock:hsl(0 0% 100%);--paper:hsl(220 14% 98%);--board:hsl(220 6% 94%);--faded:hsl(220 5% 36%);--hair:hsl(220 6% 86%);--field:hsl(220 5% 56%);--edition:hsl(21 82% 51%);--edition-text:hsl(21 85% 36%);--listen:hsl(163 57% 27%);--red:hsl(4 71% 41%);} .ds-dl{font-family:Cabin,'Cabin Fallback',sans-serif;color:var(--ink);max-width:560px;} .ds-dl h2{margin:0;padding-top:20px;border-top:2px solid var(--ink);font-size:24px;font-weight:600;letter-spacing:-.025em;} .ds-dl dl{margin:8px 0 0;font-size:17px;} .ds-dl dl div{display:grid;grid-template-columns:10rem 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--hair);} .ds-dl dt{color:var(--faded);} .ds-dl dd{margin:0;} .ds-dl b{color:var(--listen);font-weight:600;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Pocket Edition",
+    "overview": "Every document is a mid-century colour-banded paperback. A library is a numbered run of editions on a white shelf, and each one carries a miniature cover whose printed bands say what you can do with it: an orange band means there is a summary to read, a green band means an audio recap can be heard. The interface is cover stock and ink: flat paper surfaces, near-black type, 1px ink rules around objects and 2px ink rules across sections, and one full-width orange series band across the top of every page.\n\nDensity is calm and list-first. Documents sit in ruled rows, not a card grid; there are no status pills. State is told by the form of the cover's bands (solid, striped, struck, dashed), so the shelf reads at a glance without opening anything. The theme follows the system light or dark preference, with a manual toggle in the series band. Light mode is cool white stock (the greys lean to 220°) so the orange band reads hotter by contrast; dark mode swaps to cool ink-black stock and pale cool type while the bands stay the same colours.\n\nOne family, Cabin, carries every level, a free self-hosted stand-in for the Gill Sans lineage these series covers were set in. The world rejects the grey card-grid SaaS library with coloured status pills.",
+    "keyCharacteristics": [
+      "A full-width edition-orange series band (64px) heads every page, with ink type on it.",
+      "Miniature tri-band covers stand in for file icons.",
+      "Band form carries document state; colour only names the edition.",
+      "Flat paper surfaces, square corners on objects, 1px ink frames and 2px ink section rules.",
+      "Cool grey paper in light mode, warm lamplit stock in dark.",
+      "Cabin only, semibold for headings, tight tracking, tabular figures for counts and dates.",
+      "System light/dark with a manual toggle."
+    ],
+    "rules": [
+      {
+        "name": "The Edition Colour Rule",
+        "body": "Colour names the edition, nothing else: orange means a summary, green means an audio recap, red means it failed. A new state never gets a new hue; it gets a new band form.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-on-Orange Rule",
+        "body": "Anything set on edition orange is ink (`edition-ink`), never white. Orange used as type switches to Edition Orange Text.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Cool Grey Rule",
+        "body": "Every neutral in both themes, other than pure ink and cover stock, sits at hue 220° with 5 to 14% saturation. A new grey joins that hue; it never drifts warm.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Cabin carries every level, through the ten named roles above. Hierarchy comes from size and weight (400 vs 600), never from a second face, uppercase or letter-spaced caps.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Count Rule",
+        "body": "Every series number, count, percentage and time uses tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Balanced Title Rule",
+        "body": "Every h1 to h3 wraps balanced (`text-wrap: balance`, set globally), so titles never strand a single word on a second line.",
+        "section": "typography"
+      },
+      {
+        "name": "The Printed Rule Rule",
+        "body": "Depth on the page is drawn, not cast: a 1px ink frame around an object, a 2px ink rule across a section.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Band Form Rule",
+        "body": "Document state is carried by band form: solid, striped, struck, dashed. Never add a status pill or badge for it.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** head every page with the 64px edition-orange series band, set in ink.",
+      "**Do** show a document's state with its cover's band form (solid, striped, struck, dashed), and its editions with colour (orange summary, green audio recap).",
+      "**Do** open sections with a 2px ink rule and separate rows with hairlines.",
+      "**Do** list editions newest first and number them by upload order (No. 1 is the first upload); repeat \"No. N\" in the document page's edition line.",
+      "**Do** keep light-mode greys on the cool 220° hue.",
+      "**Do** use Cabin for everything, semibold headings at -0.025em, tabular figures for numbers.",
+      "**Do** call the audio product an \"audio recap\" everywhere.",
+      "**Do** write labels and buttons in sentence case, with one vocabulary: \"Log in\" (never \"Sign in\"), \"Continue with Google\", and \"code\" rather than \"OTP\" in anything a person reads.",
+      "**Do** let a large cover stand in as page art where a page needs an image, as the 404 does with a failed cover.",
+      "**Do** keep the theme on the system preference by default, with the manual toggle in the header.",
+      "**Do** keep objects square and controls at 3px; save full rounding for the play button, avatar and slider thumb."
+    ],
+    "donts": [
+      "**Don't** build a grey card grid with coloured status pills.",
+      "**Don't** introduce a new hue for a new state; give it a new band form.",
+      "**Don't** set white type on edition orange.",
+      "**Don't** add shadows to page surfaces; draw depth with ink rules.",
+      "**Don't** add a second typeface, uppercase eyebrows or letter-spaced labels.",
+      "**Don't** put a destructive action beside routine ones; give it its own ruled section."
+    ]
+  }
+}

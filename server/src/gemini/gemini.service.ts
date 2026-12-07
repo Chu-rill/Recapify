@@ -24,7 +24,7 @@ export class GeminiService {
       });
       return response;
     } catch (error) {
-      throw new Error(`Failed to generate content: ${error.message}`);
+      throw new Error(`Failed to generate content: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -233,7 +233,7 @@ export class GeminiService {
             attempt++;
             const MIN_RETRY_DELAY_MS = 5_000;
             const delayMs = Math.max(
-              this.extractRetryDelayMs(genError.message, 30_000 * attempt),
+              this.extractRetryDelayMs(genError instanceof Error ? genError.message : String(genError), 30_000 * attempt),
               MIN_RETRY_DELAY_MS,
             );
             this.logger.warn(
@@ -255,17 +255,18 @@ export class GeminiService {
         this.logger.log(`Cleaned up file from Gemini: ${geminiFileName}`);
       } catch (deleteError) {
         this.logger.warn(
-          `Failed to delete file from Gemini: ${deleteError.message}`,
+          `Failed to delete file from Gemini: ${deleteError instanceof Error ? deleteError.message : String(deleteError)}`,
         );
       }
 
       return geminiResponse;
     } catch (error) {
+      const err = error instanceof Error ? error : new Error(String(error));
       this.logger.error(
-        `Failed to generate content from file URL: ${error.message}`,
-        error.stack,
+        `Failed to generate content from file URL: ${err.message}`,
+        err.stack,
       );
-      throw new Error(`Failed to generate content from file: ${error.message}`);
+      throw new Error(`Failed to generate content from file: ${err.message}`);
     }
   }
 

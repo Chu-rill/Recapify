@@ -1,34 +1,18 @@
+import { useDocumentTitle } from "@/lib/use-document-title";
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useDocumentStore, useAudioStore } from "@/lib/store";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AudioPlayer } from "@/components/ui/audio-player";
-import {
-  Loader2,
-  FileText,
-  ArrowLeft,
-  Headphones,
-  AlertCircle,
-  Download,
-  Copy,
-} from "lucide-react";
+import { Cover, type CoverState } from "@/components/documents/Cover";
+import { Loader2, ArrowLeft, Headphones, Download, Copy } from "lucide-react";
 import { formatDate } from "@/lib/format";
+import { breakable } from "@/lib/breakable";
 
 export default function DocumentDetailPage() {
   const { documentId } = useParams<{ documentId: string }>();
-  const navigate = useNavigate();
 
   const {
     documents,
@@ -68,7 +52,7 @@ export default function DocumentDetailPage() {
         await fetchAudioList();
       } catch (error) {
         setIsLoadingSummary(false);
-        toast.error("Failed to load document data");
+        toast.error("We couldn't load this document. Please try again.");
       }
     };
 
@@ -85,22 +69,23 @@ export default function DocumentDetailPage() {
     const summaryToUse = currentDoc?.summary || currentSummary;
 
     if (!summaryToUse) {
-      console.error("No summary available for audio generation");
-      toast.error("No summary available to generate audio");
+      toast.error("There's no summary to read aloud yet.");
       return;
     }
 
-    console.log("Generating audio for summary:", summaryToUse.id);
     setIsGeneratingAudio(true);
 
     try {
-      const result = await generateAudio(summaryToUse.id);
-      console.log("Audio generation successful:", result);
-      toast.success("Audio summary generated successfully");
+      await generateAudio(summaryToUse.id);
+      toast.success("Your audio recap is ready");
     } catch (error) {
       console.error("Audio generation failed:", error);
-      const errorMessage = error instanceof Error ? error.message : "Failed to generate audio summary";
-      toast.error(errorMessage);
+      toast.error("We couldn't make the audio recap.", {
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : "Please try again in a moment.",
+      });
     } finally {
       setIsGeneratingAudio(false);
     }
@@ -114,10 +99,13 @@ export default function DocumentDetailPage() {
   // Find document from the documents list - renamed to avoid conflict with global document
   const currentDoc =
     documents.find((doc) => doc.id === documentId) || currentDocument;
+  useDocumentTitle(currentDoc?.fileName || "Document");
 
   const handleCopyText = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success("Copied to clipboard");
+    navigator.clipboard
+      .writeText(text)
+      .then(() => toast.success("Summary copied"))
+      .catch(() => toast.error("Couldn't copy. Select the text and copy it instead."));
   };
 
   const handleDownloadAudio = (
@@ -127,7 +115,7 @@ export default function DocumentDetailPage() {
   ) => {
     const link = window.document.createElement("a");
     link.href = url;
-    link.download = `${title || "audio-summary"}.${format}`;
+    link.download = `${title || "audio-recap"}.${format}`;
     window.document.body.appendChild(link);
     link.click();
     window.document.body.removeChild(link);
@@ -135,233 +123,235 @@ export default function DocumentDetailPage() {
 
   const isLoading = isLoadingSummary || !currentDoc;
 
-  // DEBUG LOGS
-  // console.log("=== DOCUMENT DETAIL DEBUG ===");
-  // console.log("documentId:", documentId);
-  // console.log("all documents:", documents);
-  // console.log("currentDoc:", currentDoc);
-  // console.log("currentDoc.summary:", currentDoc?.summary);
-  // console.log("currentSummary (from store):", currentSummary);
-  // console.log("isLoadingSummary:", isLoadingSummary);
-  // console.log("Render condition check:", {
-  //   hasCurrentSummary: !!currentSummary,
-  //   isLoadingSummary: isLoadingSummary,
-  //   willRenderSummary: !!currentSummary && !isLoadingSummary
-  // });
-  // console.log("===========================");
-
-  // Use summary from document if available, fallback to store
-  const displaySummary = currentDoc?.summary || currentSummary;
+  // Use summary from document if available, fallback to store; an empty one counts as none.
+  const candidate = currentDoc?.summary || currentSummary;
+  const displaySummary =
+    candidate && (candidate.shortSummary?.trim() || candidate.content?.trim())
+      ? candidate
+      : null;
+  const status = currentDoc?.processingStatus?.toUpperCase();
+  const isMakingAudio = isGeneratingAudio || isAudioLoading;
+  const type = currentDoc?.fileName?.includes(".")
+    ? currentDoc.fileName.split(".").pop()?.toUpperCase()
+    : null;
+  const cover: CoverState = documentAudio
+    ? "listen"
+    : displaySummary
+      ? "ready"
+      : status === "PROCESSING"
+        ? "summarizing"
+        : status === "FAILED"
+          ? "failed"
+          : "waiting";
+  // Same series number the library shows: position in upload order.
+  const seriesNo = currentDoc
+    ? [...documents]
+        .sort(
+          (a, b) =>
+            new Date(a.uploadedAt).getTime() - new Date(b.uploadedAt).getTime()
+        )
+        .findIndex((d) => d.id === currentDoc.id) + 1
+    : 0;
+  const notReadyMessage =
+    status === "PROCESSING"
+      ? "We're still summarizing this document. It will appear in your library when it's ready."
+      : status === "FAILED"
+        ? "We couldn't summarize this document. Go back to your library and use Retry."
+        : status === "PENDING"
+          ? "This document is waiting for the summarizer. Use Retry in your library in a minute."
+          : "There's no summary for this document yet.";
 
   return (
-    <div className="container py-8 md:py-12 mt-4">
-      <Button
-        variant="ghost"
-        className="mb-8 gap-2 hover:bg-muted/50"
-        onClick={() => navigate("/dashboard")}
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Dashboard
-      </Button>
+    <>
+      <div className="border-b bg-card">
+        <div className="container py-7 md:py-8">
+          <Link
+            to="/dashboard"
+            className="tap inline-flex items-center gap-1.5 text-body font-medium text-muted-foreground hover:text-foreground hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            Library
+          </Link>
 
-      {isLoading ? (
-        <div className="flex justify-center py-20">
-          <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <Card className="border-border/50 shadow-sm">
-              <CardHeader>
-                <div className="flex justify-between items-start">
-                  <div>
-                    <CardTitle className="flex items-center gap-2">
-                      <FileText className="h-5 w-5" />
-                      {currentDoc?.fileName}
-                    </CardTitle>
-                    <CardDescription>
-                      {formatDate(currentDoc?.uploadedAt || "")}
-                    </CardDescription>
-                  </div>
-
-                  {currentDoc?.processingStatus && (
-                    <Badge variant="outline">
-                      {currentDoc.processingStatus}
-                    </Badge>
+          {currentDoc && (
+            <div className="mt-6 flex items-start gap-5 md:gap-6">
+              <Cover state={cover} size="lg" className="hidden sm:flex" />
+              <div className="min-w-0">
+                <h1 className="text-page font-semibold break-words">
+                  {breakable(currentDoc.fileName || "Untitled document")}
+                </h1>
+                <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-meta text-muted-foreground tabular-nums">
+                  {seriesNo > 0 && <span>No.&nbsp;{seriesNo}</span>}
+                  {seriesNo > 0 && <span aria-hidden>·</span>}
+                  {type && <span>{type}</span>}
+                  {type && <span aria-hidden>·</span>}
+                  <span>{formatDate(currentDoc.uploadedAt || "")}</span>
+                  <span aria-hidden>·</span>
+                  {documentAudio ? (
+                    <span className="font-semibold text-listen-text">Read &amp; listen</span>
+                  ) : displaySummary ? (
+                    <span>Ready to read</span>
+                  ) : status === "FAILED" ? (
+                    <span className="font-semibold text-destructive">Summary failed</span>
+                  ) : (
+                    <span className="font-semibold text-edition-text">Not ready yet</span>
                   )}
-                </div>
-              </CardHeader>
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
 
-              <CardContent>
-                {displaySummary ? (
-                  <div className="space-y-4">
-                    <div>
-                      <h3 className="text-lg font-medium mb-2">
-                        Short Summary
-                      </h3>
-                      <p className="text-muted-foreground text-sm">
-                        {displaySummary.shortSummary}
+      <div className="container py-8 md:py-10">
+        {isLoading ? (
+          <div className="flex justify-center py-20" aria-busy="true">
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden />
+            <span className="sr-only">Loading the summary</span>
+          </div>
+        ) : !displaySummary ? (
+          <div className="max-w-[68ch] border-t-2 border-foreground pt-6">
+            <p className="text-lead">{notReadyMessage}</p>
+            <Button asChild variant="outline" className="mt-6">
+              <Link to="/dashboard">Back to your library</Link>
+            </Button>
+          </div>
+        ) : (
+          // Wide screens: the summary keeps its reading measure and the audio
+          // sits in a sticky rail beside it, so you can listen while you read.
+          <div className="lg:grid lg:grid-cols-[minmax(0,68ch)_minmax(18rem,1fr)] lg:items-start lg:gap-14">
+            <section
+              aria-labelledby="listen-heading"
+              className="mb-10 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:mb-0"
+            >
+              <h2 id="listen-heading" className="sr-only">
+                Audio recap
+              </h2>
+              {documentAudio ? (
+                <div className="space-y-3">
+                  <AudioPlayer
+                    src={documentAudio.fileUrl}
+                    title="Audio recap"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="-ml-3 gap-2 text-muted-foreground hover:text-foreground"
+                    onClick={() =>
+                      handleDownloadAudio(
+                        documentAudio.fileUrl,
+                        documentAudio.title || "audio-recap",
+                        documentAudio.format || "mp3"
+                      )
+                    }
+                  >
+                    <Download className="h-4 w-4" aria-hidden />
+                    Download audio
+                  </Button>
+                </div>
+              ) : (
+                <div className="border border-foreground bg-card">
+                  <div
+                    className={isMakingAudio ? "h-2 band-striped [--edition:var(--listen)]" : "h-2 border-b border-dashed border-foreground/60"}
+                    aria-hidden
+                  />
+                  <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-start">
+                    <div aria-live="polite">
+                      <p className="font-semibold">
+                        {isMakingAudio
+                          ? "Making your audio recap…"
+                          : "Rather listen?"}
+                      </p>
+                      <p className="mt-0.5 text-body text-muted-foreground">
+                        {isMakingAudio
+                          ? "You can keep reading. It will play here when it's ready."
+                          : "Turn this summary into an audio recap you can play anywhere."}
                       </p>
                     </div>
-
-                    <Separator />
-
-                    <div>
-                      <div className="flex justify-between items-center mb-2">
-                        <h3 className="text-lg font-medium">Full Summary</h3>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 gap-1"
-                          onClick={() => handleCopyText(displaySummary.content)}
-                        >
-                          <Copy className="h-4 w-4" />
-                          <span>Copy</span>
-                        </Button>
-                      </div>
-                      <div className="bg-muted/50 rounded-md p-4 max-h-[400px] overflow-y-auto">
-                        <p className="whitespace-pre-line">
-                          {displaySummary.content}
-                        </p>
-                      </div>
-                    </div>
-
-                    {displaySummary.keyPoints &&
-                      displaySummary.keyPoints.length > 0 && (
-                        <>
-                          <Separator />
-
-                          <div>
-                            <h3 className="text-lg font-medium mb-2">
-                              Key Points
-                            </h3>
-                            <ul className="list-disc list-inside space-y-1 text-muted-foreground text-sm">
-                              {displaySummary.keyPoints.map((point, index) => (
-                                <li key={index}>{point}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        </>
-                      )}
-
-                    {displaySummary.wasTruncated && (
-                      <Alert>
-                        <AlertCircle className="h-4 w-4" />
-                        <AlertTitle>Note</AlertTitle>
-                        <AlertDescription>
-                          The document was too large and was truncated for
-                          processing. Some information may be missing from the
-                          summary.
-                        </AlertDescription>
-                      </Alert>
-                    )}
-                  </div>
-                ) : isLoadingSummary ? (
-                  <div className="flex justify-center py-8">
-                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                  </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <p className="text-muted-foreground">
-                      No summary available for this document.
-                    </p>
-                  </div>
-                )}
-              </CardContent>
-
-              {displaySummary && !documentAudio && (
-                <CardFooter>
-                  <Button
-                    onClick={handleGenerateAudio}
-                    disabled={isGeneratingAudio || isAudioLoading}
-                    className="gap-2"
-                  >
-                    {isGeneratingAudio || isAudioLoading ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Headphones className="h-4 w-4" />
-                    )}
-                    {isGeneratingAudio
-                      ? "Generating Audio..."
-                      : "Generate Audio Summary"}
-                  </Button>
-                </CardFooter>
-              )}
-            </Card>
-          </div>
-
-          <div>
-            <Card className="border-border/50 shadow-sm">
-              <CardHeader className="pb-4">
-                <CardTitle className="flex items-center gap-2 text-xl">
-                  <Headphones className="h-5 w-5" />
-                  Audio Summary
-                </CardTitle>
-                <CardDescription>
-                  Listen to the generated audio summary
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent>
-                {documentAudio ? (
-                  <div className="space-y-4">
-                    <AudioPlayer
-                      src={documentAudio.fileUrl}
-                      title={documentAudio.title}
-                    />
-
-                    <Button
-                      variant="outline"
-                      className="w-full gap-2"
-                      onClick={() =>
-                        handleDownloadAudio(
-                          documentAudio.fileUrl,
-                          documentAudio.title || "audio-summary",
-                          documentAudio.format || "mp3"
-                        )
-                      }
-                    >
-                      <Download className="h-4 w-4" />
-                      Download Audio
-                    </Button>
-                  </div>
-                ) : isGeneratingAudio ? (
-                  <div className="flex flex-col items-center justify-center py-8 text-center gap-3">
-                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground">
-                      Generating audio summary...
-                    </p>
-                  </div>
-                ) : displaySummary ? (
-                  <div className="flex flex-col items-center justify-center py-8 text-center gap-3">
-                    <p className="text-muted-foreground">
-                      No audio summary available yet.
-                    </p>
                     <Button
                       onClick={handleGenerateAudio}
-                      disabled={isGeneratingAudio || isAudioLoading}
-                      className="gap-2"
+                      disabled={isMakingAudio}
+                      className="shrink-0 gap-2 bg-listen text-listen-ink hover:bg-listen/90"
                     >
-                      {isGeneratingAudio || isAudioLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                      {isMakingAudio ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                       ) : (
-                        <Headphones className="h-4 w-4" />
+                        <Headphones className="h-4 w-4" aria-hidden />
                       )}
-                      Generate Audio
+                      {isMakingAudio ? "Making audio" : "Make an audio recap"}
                     </Button>
                   </div>
-                ) : (
-                  <div className="flex flex-col items-center justify-center py-8 text-center">
-                    <p className="text-muted-foreground">
-                      A summary is required before generating audio.
-                    </p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                </div>
+              )}
+            </section>
+
+            <article className="min-w-0 max-w-[68ch] lg:col-start-1 lg:row-start-1">
+              {displaySummary.shortSummary?.trim() && (
+                <>
+                  <h2 className="border-t-2 border-foreground pt-5 text-section font-semibold">
+                    In short
+                  </h2>
+                  <p className="mb-12 mt-3 text-lead">
+                    {displaySummary.shortSummary}
+                  </p>
+                </>
+              )}
+
+              {displaySummary.keyPoints && displaySummary.keyPoints.length > 0 && (
+                <>
+                  <h2 className="border-t pt-5 text-section font-semibold">
+                    Key points
+                  </h2>
+                  <ul className="mt-4 space-y-3">
+                    {displaySummary.keyPoints.map((point, index) => (
+                      <li key={index} className="flex gap-3.5 text-read">
+                        <span
+                          className="mt-[0.55em] h-2 w-2 flex-shrink-0 bg-edition"
+                          aria-hidden
+                        />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mb-12" />
+                </>
+              )}
+
+              {displaySummary.content?.trim() && (
+              <div className="flex items-center justify-between border-t pt-5">
+                <h2 className="text-section font-semibold">
+                  Full summary
+                </h2>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="-mr-3 gap-1.5 text-muted-foreground hover:text-foreground"
+                  onClick={() => handleCopyText(displaySummary.content)}
+                >
+                  <Copy className="h-4 w-4" aria-hidden />
+                  Copy
+                </Button>
+              </div>
+              )}
+              {displaySummary.content?.trim() && (
+                <p className="mt-3 whitespace-pre-line text-read">
+                  {displaySummary.content}
+                </p>
+              )}
+
+              {displaySummary.wasTruncated && (
+                <p className="mt-8 border border-foreground/30 bg-card p-4 text-body text-muted-foreground">
+                  <span className="font-semibold text-foreground">
+                    Part of this document wasn't summarized.
+                  </span>{" "}
+                  It was too long to process whole, so some details may be
+                  missing.
+                </p>
+              )}
+            </article>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   );
 }
