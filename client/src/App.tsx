@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -16,13 +16,14 @@ import ProtectedRoute from "@/components/auth/ProtectedRoute";
 // Pages
 import HomePage from "@/pages/HomePage";
 import LoginPage from "@/pages/LoginPage";
-import SignupPage from "@/pages/SignupPage";
-import DashboardPage from "@/pages/DashboardPage";
-import DocumentDetailPage from "@/pages/DocumentDetailPage";
-import ProfilePage from "@/pages/ProfilePage";
-import NotFoundPage from "@/pages/NotFoundPage";
-import GoogleOAuthCallback from "./components/auth/GoogleOAuthCallback";
-import Otp from "./pages/Otp";
+// Home and Log in load with the app; every other page loads when first visited.
+const SignupPage = lazy(() => import("@/pages/SignupPage"));
+const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
+const DocumentDetailPage = lazy(() => import("@/pages/DocumentDetailPage"));
+const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
+const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
+const GoogleOAuthCallback = lazy(() => import("@/components/auth/GoogleOAuthCallback"));
+const Otp = lazy(() => import("@/pages/Otp"));
 import { Analytics } from "@vercel/analytics/react";
 
 function App() {
@@ -35,7 +36,7 @@ function App() {
   }, [isAuthenticated, fetchUser]);
 
   return (
-    <ThemeProvider defaultTheme="dark" storageKey="recapify-theme">
+    <ThemeProvider defaultTheme="system" storageKey="recapify-theme">
       <Router>
         <Routes>
           <Route path="/" element={<Layout />}>

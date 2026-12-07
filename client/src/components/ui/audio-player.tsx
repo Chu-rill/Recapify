@@ -6,8 +6,8 @@ import {
   Pause,
   Volume2,
   VolumeX,
-  SkipBack,
-  SkipForward,
+  RotateCcw,
+  RotateCw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatTime } from "@/lib/format";
@@ -16,12 +16,26 @@ interface AudioPlayerProps {
   src: string;
   title?: string;
   className?: string;
+  /** Start playing as soon as it mounts (the user just pressed play). */
+  autoPlay?: boolean;
+  /** Drop the volume controls; the device volume covers it. */
+  compact?: boolean;
 }
 
-export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
+export function AudioPlayer({
+  src,
+  title,
+  className,
+  autoPlay = false,
+  compact = false,
+}: AudioPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  // While a finger or pointer is on the seek bar, show the target time but
+  // only seek on release, so a vertical swipe that starts on the bar scrolls
+  // the page without jumping the recap.
+  const [scrubTime, setScrubTime] = useState<number | null>(null);
   const [volume, setVolume] = useState(0.8);
   const [isMuted, setIsMuted] = useState(false);
 
@@ -74,6 +88,14 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
     }
   };
 
+  useEffect(() => {
+    if (!autoPlay || !audioRef.current) return;
+    audioRef.current
+      .play()
+      .then(() => setIsPlaying(true))
+      .catch(() => setIsPlaying(false));
+  }, [autoPlay]);
+
   // Update current time
   useEffect(() => {
     const audio = audioRef.current;
@@ -107,45 +129,63 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
   }, []);
 
   return (
-    <div className={cn("w-full bg-card rounded-lg p-4 shadow-sm", className)}>
+    <div
+      className={cn(
+        "w-full overflow-hidden border border-foreground bg-card",
+        className
+      )}
+    >
+      {/* The listen band: this edition can be heard. */}
+      <div className="band-listen h-2" aria-hidden />
+      <div className="p-4">
       <audio ref={audioRef} src={src} preload="metadata" />
 
       {title && (
-        <div className="mb-2 text-sm font-medium truncate">{title}</div>
+        <div className="mb-3 truncate font-semibold">{title}</div>
       )}
 
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-xs text-muted-foreground">
-          {formatTime(currentTime)}
+      <div className="flex items-center justify-between mb-3">
+        <span className="w-10 text-sm text-muted-foreground tabular-nums">
+          {formatTime(scrubTime ?? currentTime)}
         </span>
         <Slider
-          value={[currentTime]}
+          value={[scrubTime ?? currentTime]}
           max={duration || 100}
           step={0.1}
-          onValueChange={handleSeek}
-          className="mx-2 w-full"
+          onValueChange={(value) => setScrubTime(value[0])}
+          onValueCommit={(value) => {
+            handleSeek(value);
+            setScrubTime(null);
+          }}
+          // The browser took the gesture as a scroll: drop the preview.
+          onPointerCancel={() => setScrubTime(null)}
+          className="mx-3 w-full"
+          aria-label="Seek"
         />
-        <span className="text-xs text-muted-foreground">
+        <span className="w-10 text-right text-sm text-muted-foreground tabular-nums">
           {formatTime(duration)}
         </span>
       </div>
 
       <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="icon"
             onClick={() => skip(-10)}
-            className="h-8 w-8"
+            aria-label="Back 10 seconds"
           >
-            <SkipBack className="h-4 w-4" />
+            <span className="relative grid place-items-center" aria-hidden>
+              <RotateCcw className="h-6 w-6" strokeWidth={1.5} />
+              <span className="absolute text-[8px] font-bold leading-none tabular-nums">10</span>
+            </span>
           </Button>
 
           <Button
-            variant="outline"
             size="icon"
             onClick={togglePlay}
-            className="h-10 w-10"
+            aria-label={isPlaying ? "Pause" : "Play"}
+            className="h-11 w-11 rounded-full bg-listen text-listen-ink hover:bg-listen/90"
           >
             {isPlaying ? (
               <Pause className="h-5 w-5" />
@@ -158,18 +198,22 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
             variant="outline"
             size="icon"
             onClick={() => skip(10)}
-            className="h-8 w-8"
+            aria-label="Forward 10 seconds"
           >
-            <SkipForward className="h-4 w-4" />
+            <span className="relative grid place-items-center" aria-hidden>
+              <RotateCw className="h-6 w-6" strokeWidth={1.5} />
+              <span className="absolute text-[8px] font-bold leading-none tabular-nums">10</span>
+            </span>
           </Button>
         </div>
 
-        <div className="flex items-center space-x-2">
+        {!compact && (
+        <div className="flex items-center gap-2">
           <Button
             variant="ghost"
             size="icon"
             onClick={toggleMute}
-            className="h-8 w-8"
+            aria-label={isMuted ? "Unmute" : "Mute"}
           >
             {isMuted ? (
               <VolumeX className="h-4 w-4" />
@@ -184,8 +228,11 @@ export function AudioPlayer({ src, title, className }: AudioPlayerProps) {
             step={0.01}
             onValueChange={handleVolumeChange}
             className="w-24"
+            aria-label="Volume"
           />
         </div>
+        )}
+      </div>
       </div>
     </div>
   );

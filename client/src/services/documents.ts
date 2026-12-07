@@ -23,14 +23,14 @@ export const validateFileSize = (file: File): { valid: boolean; error?: string }
     const maxSizeMB = FILE_SIZE_LIMITS.MAX_FILE_SIZE / (1024 * 1024);
     return {
       valid: false,
-      error: `File size exceeds ${maxSizeMB}MB limit. Please upload a smaller file.`
+      error: `That file is over ${maxSizeMB}MB. Choose a smaller file.`
     };
   }
 
   if (file.size < FILE_SIZE_LIMITS.MIN_FILE_SIZE) {
     return {
       valid: false,
-      error: "File is too small or empty. Please upload a valid document."
+      error: "That file is empty. Choose a file with text in it."
     };
   }
 
@@ -43,7 +43,7 @@ export const validateFileType = (file: File): { valid: boolean; error?: string }
   if (!SUPPORTED_EXTENSIONS.includes(fileExtension)) {
     return {
       valid: false,
-      error: `Unsupported file type. Please upload ${SUPPORTED_EXTENSIONS.join(', ')} files.`
+      error: "We can't read that file type. Use a PDF, Word or plain text file."
     };
   }
 
@@ -107,7 +107,7 @@ export const documentService = {
       return response;
     } catch (error) {
       console.error("Error fetching documents:", error);
-      throw new Error("Failed to fetch documents. Please try again.");
+      throw new Error("We couldn't load your documents. Please try again.");
     }
   },
 
@@ -124,7 +124,7 @@ export const documentService = {
       return response.data;
     } catch (error) {
       console.error(`Error fetching document ${documentId}:`, error);
-      throw new Error("Failed to fetch document. Please try again.");
+      throw new Error("We couldn't load this document. Please try again.");
     }
   },
 
@@ -141,7 +141,7 @@ export const documentService = {
       return response.data;
     } catch (error) {
       console.error(`Error deleting document ${documentId}:`, error);
-      throw new Error("Failed to delete document. Please try again.");
+      throw new Error("We couldn't delete the document. Please try again.");
     }
   },
 
@@ -156,7 +156,7 @@ export const documentService = {
       return response.data;
     } catch (error) {
       console.error(`Error fetching summary for document ${documentId}:`, error);
-      throw new Error("Failed to fetch summary. Please try again.");
+      throw new Error("We couldn't load the summary. Please try again.");
     }
   },
 
@@ -184,7 +184,7 @@ export const documentService = {
       };
     } catch (error) {
       console.error("Error uploading multiple documents:", error);
-      throw new Error("Failed to upload documents. Please try again.");
+      throw new Error("We couldn't upload that file. Please try again.");
     }
   },
 };

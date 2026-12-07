@@ -1,3 +1,4 @@
+import { useDocumentTitle } from "@/lib/use-document-title";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { z } from "zod";
@@ -9,6 +10,7 @@ import {
   FormControl,
   FormField,
   FormItem,
+  FormDescription,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
@@ -22,19 +24,20 @@ import { Separator } from "@/components/ui/separator";
 const signupSchema = z.object({
   username: z
     .string()
-    .min(3, "Username must be at least 3 characters")
-    .max(50, "Username must be less than 50 characters"),
+    .min(3, "Use at least 3 characters")
+    .max(50, "Use 50 characters or fewer"),
   email: z
     .string()
-    .min(1, "Email is required")
-    .email("Please enter a valid email"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+    .min(1, "Enter your email")
+    .email("Enter an email address like name@example.com"),
+  password: z.string().min(6, "Use at least 6 characters"),
   phone: z.string().optional(),
 });
 
 type SignupFormValues = z.infer<typeof signupSchema>;
 
 export default function SignupPage() {
+  useDocumentTitle("Create an account");
   const navigate = useNavigate();
   const { signup, loginWithGoogle, isLoading } = useAuthStore();
   const [showPassword, setShowPassword] = useState(false);
@@ -60,10 +63,10 @@ export default function SignupPage() {
         values.phone
       );
 
-      toast.success("Account created successfully! Please verify your email.");
+      toast.success("Account created. Enter the code we sent to your email.");
       navigate("/otp");
     } catch (error) {
-      toast.error("Registration failed. Please try again.");
+      toast.error("We couldn't create your account. Try again, or log in if you already have one.");
     }
   };
 
@@ -74,7 +77,7 @@ export default function SignupPage() {
       // toast.success("Account created successfully with Google!");
       navigate("/dashboard");
     } catch (error) {
-      toast.error("Google signup failed. Please try again.");
+      toast.error("We couldn't sign you up with Google. Please try again.");
     } finally {
       setIsGoogleLoading(false);
     }
@@ -82,13 +85,13 @@ export default function SignupPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4 sm:p-6 md:p-8">
-      <div className="w-full max-w-md space-y-8 rounded-lg border border-border/30 bg-card p-6 shadow-sm sm:p-8">
+      <div className="w-full max-w-md space-y-8 border border-foreground bg-card p-6 sm:p-8">
         <div className="flex flex-col space-y-2 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-panel font-semibold">
             Create an account
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Enter your information to create your account
+          <p className="text-body text-muted-foreground">
+            Your library starts with one document.
           </p>
         </div>
 
@@ -121,16 +124,16 @@ export default function SignupPage() {
               />
             </svg>
           )}
-          {isGoogleLoading ? "Signing up..." : "Sign up with Google"}
+          {isGoogleLoading ? "Connecting…" : "Continue with Google"}
         </Button>
 
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
             <Separator className="w-full" />
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
+          <div className="relative flex justify-center text-sm">
             <span className="bg-card px-2 text-muted-foreground">
-              Or continue with
+              or with email
             </span>
           </div>
         </div>
@@ -178,37 +181,42 @@ export default function SignupPage() {
             <FormField
               control={form.control}
               name="password"
-              render={({ field }) => (
+              render={({ field, fieldState }) => (
                 <FormItem>
                   <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <div className="relative">
+                  {/* The label, description and error attach to the input itself, not its wrapper. */}
+                  <div className="relative">
+                    <FormControl>
                       <Input
                         type={showPassword ? "text" : "password"}
                         placeholder="••••••••"
                         {...field}
                         disabled={isLoading}
-                        className="h-10 pr-10"
+                        className="h-10 pr-10 touch:pr-12"
                       />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                        onClick={() => setShowPassword(!showPassword)}
-                        disabled={isLoading}
-                      >
-                        {showPassword ? (
-                          <EyeOffIcon className="h-4 w-4" />
-                        ) : (
-                          <EyeIcon className="h-4 w-4" />
-                        )}
-                        <span className="sr-only">
-                          {showPassword ? "Hide password" : "Show password"}
-                        </span>
-                      </Button>
-                    </div>
-                  </FormControl>
+                    </FormControl>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      onClick={() => setShowPassword(!showPassword)}
+                      disabled={isLoading}
+                    >
+                      {showPassword ? (
+                        <EyeOffIcon className="h-4 w-4" />
+                      ) : (
+                        <EyeIcon className="h-4 w-4" />
+                      )}
+                      <span className="sr-only">
+                        {showPassword ? "Hide password" : "Show password"}
+                      </span>
+                    </Button>
+                  </div>
+                  {/* The rule shows up front; once broken, the error says it instead. */}
+                  {!fieldState.error && (
+                    <FormDescription>At least 6 characters.</FormDescription>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
@@ -219,7 +227,7 @@ export default function SignupPage() {
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone Number (Optional)</FormLabel>
+                  <FormLabel>Phone number (optional)</FormLabel>
                   <FormControl>
                     <Input
                       placeholder="+1 (555) 123-4567"
@@ -235,28 +243,28 @@ export default function SignupPage() {
 
             <Button
               type="submit"
-              className="w-full h-10 bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700"
+              className="w-full h-10"
               disabled={isLoading}
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700" />
-                  Creating account...
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating account…
                 </>
               ) : (
-                "Create Account"
+                "Create account"
               )}
             </Button>
           </form>
         </Form>
 
-        <div className="text-center text-sm">
+        <div className="text-center text-body">
           Already have an account?{" "}
           <Link
             to="/login"
-            className="font-medium text-primary hover:underline"
+            className="tap font-semibold text-foreground underline"
           >
-            Sign in
+            Log in
           </Link>
         </div>
       </div>

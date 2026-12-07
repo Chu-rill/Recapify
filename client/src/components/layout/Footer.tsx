@@ -1,32 +1,21 @@
-import { Link } from 'react-router-dom';
-import { FileText } from 'lucide-react';
+import { Link } from "react-router-dom";
+import { Wordmark } from "@/components/layout/Navbar";
 
 export default function Footer() {
   return (
-    <footer className="border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex flex-col items-center justify-between gap-4 py-6 md:flex-row">
-        <div className="flex flex-col items-center gap-2 md:flex-row md:gap-4">
-          <Link to="/" className="flex items-center space-x-2">
-            <FileText className="h-5 w-5 text-primary" />
-            <span className="font-semibold">Recapify</span>
+    <footer className="mt-12 border-t-2 border-foreground">
+      <div className="container flex flex-col gap-4 py-8 text-meta text-muted-foreground md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-6">
+          <Link to="/" className="tap self-start text-foreground" aria-label="Recapify home">
+            <Wordmark />
           </Link>
-          
-          <p className="text-xs text-muted-foreground md:text-sm">
-            © {new Date().getFullYear()} Recapify. All rights reserved.
-          </p>
+          <p>© {new Date().getFullYear()} Recapify. All rights reserved.</p>
         </div>
-        
-        <nav className="flex gap-4 sm:gap-6">
-          <Link
-            to="/privacy"
-            className="text-xs text-muted-foreground transition-colors hover:text-primary md:text-sm"
-          >
+        <nav className="flex gap-6" aria-label="Legal">
+          <Link to="/privacy" className="tap hover:text-foreground hover:underline">
             Privacy
           </Link>
-          <Link
-            to="/terms"
-            className="text-xs text-muted-foreground transition-colors hover:text-primary md:text-sm"
-          >
+          <Link to="/terms" className="tap hover:text-foreground hover:underline">
             Terms
           </Link>
         </nav>

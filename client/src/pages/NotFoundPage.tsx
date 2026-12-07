@@ -1,45 +1,36 @@
-import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { useAuthStore } from '@/lib/store';
-import { Home, ArrowLeft } from 'lucide-react';
+import { useDocumentTitle } from "@/lib/use-document-title";
+import { Link, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/lib/store";
+import { Cover } from "@/components/documents/Cover";
 
 export default function NotFoundPage() {
+  useDocumentTitle("Page not found");
   const navigate = useNavigate();
   const { isAuthenticated } = useAuthStore();
-  
+
   return (
-    <div className="container flex items-center justify-center min-h-[calc(100vh-8rem)] pt-16">
-      <div className="max-w-md w-full mx-auto px-4 py-10 space-y-8 text-center">
-        <div className="space-y-4">
-          <h1 className="text-8xl font-bold bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent">
-            404
+    <div className="container py-16 md:py-24">
+      <div className="flex max-w-2xl flex-col gap-8 sm:flex-row sm:items-start">
+        <Cover state="failed" className="h-[140px] w-[100px]" />
+        <div>
+          <h1 className="text-page font-semibold">
+            This edition doesn't exist
           </h1>
-          <h2 className="text-3xl font-semibold">Page not found</h2>
-          <p className="text-muted-foreground text-lg">
-            Sorry, the page you are looking for doesn't exist or has been moved.
+          <p className="mt-4 max-w-[48ch] text-lead text-muted-foreground">
+            The page you're looking for isn't here (error 404). It may have
+            been moved or deleted.
           </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-          <Button
-            variant="default"
-            size="lg"
-            className="gap-2 bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700"
-            onClick={() => navigate(isAuthenticated ? '/dashboard' : '/')}
-          >
-            <Home className="h-4 w-4" />
-            {isAuthenticated ? 'Back to Dashboard' : 'Back to Home'}
-          </Button>
-
-          <Button
-            variant="outline"
-            size="lg"
-            className="gap-2"
-            onClick={() => navigate(-1)}
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Go Back
-          </Button>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <Link to={isAuthenticated ? "/dashboard" : "/"}>
+                {isAuthenticated ? "Back to your library" : "Back to home"}
+              </Link>
+            </Button>
+            <Button size="lg" variant="outline" onClick={() => navigate(-1)}>
+              Go back
+            </Button>
+          </div>
         </div>
       </div>
     </div>

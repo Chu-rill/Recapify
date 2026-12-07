@@ -1,3 +1,4 @@
+import { useDocumentTitle } from "@/lib/use-document-title";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { z } from "zod";
@@ -22,14 +23,15 @@ import { Separator } from "@/components/ui/separator";
 const loginSchema = z.object({
   email: z
     .string()
-    .min(1, "Email is required")
-    .email("Please enter a valid email"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+    .min(1, "Enter your email")
+    .email("Enter an email address like name@example.com"),
+  password: z.string().min(1, "Enter your password"),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
+  useDocumentTitle("Log in");
   const navigate = useNavigate();
   const { login, loginWithGoogle, isLoading } = useAuthStore();
   const [showPassword, setShowPassword] = useState(false);
@@ -47,10 +49,10 @@ export default function LoginPage() {
   const onSubmit = async (values: LoginFormValues) => {
     try {
       await login(values.email, values.password);
-      toast.success("Login successful!");
+      toast.success("Welcome back");
       navigate("/dashboard");
     } catch (error) {
-      toast.error("Login failed. Please check your credentials and try again.");
+      toast.error("We couldn't log you in. Check your email and password and try again.");
     }
   };
 
@@ -61,7 +63,7 @@ export default function LoginPage() {
       // toast.success("Google login successful!");
       navigate("/dashboard");
     } catch (error) {
-      toast.error("Google login failed. Please try again.");
+      toast.error("We couldn't log you in with Google. Please try again.");
     } finally {
       setIsGoogleLoading(false);
     }
@@ -69,13 +71,13 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4 sm:p-6 md:p-8">
-      <div className="w-full max-w-md space-y-8 rounded-lg border border-border/30 bg-card p-6 shadow-sm sm:p-8">
+      <div className="w-full max-w-md space-y-8 border border-foreground bg-card p-6 sm:p-8">
         <div className="flex flex-col space-y-2 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-panel font-semibold">
             Welcome back
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Enter your credentials to sign in to your account
+          <p className="text-body text-muted-foreground">
+            Log in to open your library.
           </p>
         </div>
 
@@ -108,16 +110,16 @@ export default function LoginPage() {
               />
             </svg>
           )}
-          {isGoogleLoading ? "Signing in..." : "Sign in with Google"}
+          {isGoogleLoading ? "Connecting…" : "Continue with Google"}
         </Button>
 
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
             <Separator className="w-full" />
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
+          <div className="relative flex justify-center text-sm">
             <span className="bg-card px-2 text-muted-foreground">
-              Or continue with
+              or with email
             </span>
           </div>
         </div>
@@ -149,34 +151,35 @@ export default function LoginPage() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <div className="relative">
+                  {/* The label, description and error attach to the input itself, not its wrapper. */}
+                  <div className="relative">
+                    <FormControl>
                       <Input
                         type={showPassword ? "text" : "password"}
                         placeholder="••••••••"
                         {...field}
                         disabled={isLoading}
-                        className="h-10 pr-10"
+                        className="h-10 pr-10 touch:pr-12"
                       />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                        onClick={() => setShowPassword(!showPassword)}
-                        disabled={isLoading}
-                      >
-                        {showPassword ? (
-                          <EyeOffIcon className="h-4 w-4" />
-                        ) : (
-                          <EyeIcon className="h-4 w-4" />
-                        )}
-                        <span className="sr-only">
-                          {showPassword ? "Hide password" : "Show password"}
-                        </span>
-                      </Button>
-                    </div>
-                  </FormControl>
+                    </FormControl>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      onClick={() => setShowPassword(!showPassword)}
+                      disabled={isLoading}
+                    >
+                      {showPassword ? (
+                        <EyeOffIcon className="h-4 w-4" />
+                      ) : (
+                        <EyeIcon className="h-4 w-4" />
+                      )}
+                      <span className="sr-only">
+                        {showPassword ? "Hide password" : "Show password"}
+                      </span>
+                    </Button>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -185,7 +188,7 @@ export default function LoginPage() {
             <div className="flex justify-end">
               <Link
                 to="/forgot-password"
-                className="text-xs text-muted-foreground hover:text-primary"
+                className="tap text-sm text-muted-foreground hover:text-foreground hover:underline"
               >
                 Forgot password?
               </Link>
@@ -193,26 +196,26 @@ export default function LoginPage() {
 
             <Button
               type="submit"
-              className="w-full h-10 bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700"
+              className="w-full h-10"
               disabled={isLoading}
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700" />
-                  Signing in...
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Logging in…
                 </>
               ) : (
-                "Sign In"
+                "Log in"
               )}
             </Button>
           </form>
         </Form>
 
-        <div className="text-center text-sm">
+        <div className="text-center text-body">
           Don't have an account?{" "}
           <Link
             to="/signup"
-            className="font-medium text-primary hover:underline"
+            className="tap font-semibold text-foreground underline"
           >
             Sign up
           </Link>

@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { breakable } from "@/lib/breakable";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Document } from "@/types";
-import { useDocumentStore, useSummaryStore } from "@/lib/store";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { useAudioStore, useDocumentStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,260 +15,329 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { FileText, Trash2, ExternalLink, Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { Trash2, Loader2, RefreshCw, Headphones } from "lucide-react";
+import { Cover, type CoverState } from "@/components/documents/Cover";
 import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 interface DocumentsListProps {
   documents: Document[];
+  /** Documents whose summary just finished: their covers fill in once. */
+  justCompletedIds?: Set<string>;
 }
 
-export default function DocumentsList({ documents }: DocumentsListProps) {
-  const navigate = useNavigate();
-  const { deleteDocument, isLoading } = useDocumentStore();
-  const { generateSummary, isLoading: isSummaryLoading } = useSummaryStore();
+/** Short, recognisable file type: "PDF", "DOCX", "TXT". */
+const fileTypeLabel = (doc: Document) => {
+  const ext = doc.fileName?.split(".").pop();
+  if (ext && ext.length <= 5 && ext !== doc.fileName) return ext.toUpperCase();
+  const fromMime = doc.fileType?.split("/").pop();
+  return fromMime && fromMime.length <= 5 ? fromMime.toUpperCase() : null;
+};
+
+export default function DocumentsList({
+  documents,
+  justCompletedIds,
+}: DocumentsListProps) {
+  const { deleteDocument, deletingId, retrySummary, retryingIds } =
+    useDocumentStore();
+  const audioList = useAudioStore((state) => state.audioList);
+  const documentsWithAudio = new Set(audioList.map((a) => a.documentId));
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [documentToDelete, setDocumentToDelete] = useState<string | null>(null);
 
-  const handleViewDocument = (documentId: string) => {
-    navigate(`/documents/${documentId}`);
-  };
-
-  const handleDeleteClick = (documentId: string, event: React.MouseEvent) => {
-    event.stopPropagation();
+  const handleDeleteClick = (documentId: string) => {
     setDocumentToDelete(documentId);
     setDeleteDialogOpen(true);
   };
 
-  const confirmDelete = async () => {
+  const documentToDeleteName = documents.find(
+    (d) => d.id === documentToDelete
+  )?.fileName;
+
+  const isDeletingTarget =
+    documentToDelete !== null && deletingId === documentToDelete;
+
+  const confirmDelete = async (event: React.MouseEvent) => {
+    // Keep the dialog open until the request settles, so progress and failure stay visible.
+    event.preventDefault();
     if (!documentToDelete) return;
 
     try {
       await deleteDocument(documentToDelete);
-      toast.success("Document deleted successfully");
-    } catch (error) {
-      toast.error("Failed to delete document");
-    } finally {
+      toast.success("Document deleted");
       setDeleteDialogOpen(false);
       setDocumentToDelete(null);
-    }
-  };
-
-  const handleRetrySummary = async (
-    documentId: string,
-    event: React.MouseEvent
-  ) => {
-    event.stopPropagation();
-
-    try {
-      toast.info("Retrying summary generation...");
-      await generateSummary(documentId);
-      toast.success("Summary generated successfully!");
-      // Refresh documents list to show updated status
-      window.location.reload();
     } catch (error) {
-      toast.error("Failed to generate summary. Please try again.");
+      toast.error("We couldn't delete the document. Please try again.");
     }
   };
 
-  const getStatusBadge = (processingStatus?: string) => {
-    // Log the actual status for debugging
-    // console.log("Document status:", processingStatus);
+  const handleDialogOpenChange = (open: boolean) => {
+    if (isDeletingTarget) return;
+    setDeleteDialogOpen(open);
+    if (!open) setDocumentToDelete(null);
+  };
 
-    // Normalize the status (handle case sensitivity and undefined)
-    const status = processingStatus?.toUpperCase() || "";
+  const generateAudio = useAudioStore((state) => state.generateAudio);
+  const [makingAudioId, setMakingAudioId] = useState<string | null>(null);
 
-    switch (status) {
-      case "PENDING":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-          >
-            Pending
-          </Badge>
-        );
-      case "PROCESSING":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 flex items-center gap-1.5"
-          >
-            <Sparkles className="h-3 w-3 animate-pulse" />
-            Summarizing...
-          </Badge>
-        );
-      case "COMPLETED":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-          >
-            Completed
-          </Badge>
-        );
-      case "FAILED":
-        return (
-          <Badge
-            variant="outline"
-            className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-          >
-            Failed
-          </Badge>
-        );
-      default:
-        console.warn(`Unknown processing status: ${processingStatus}`);
-        return <Badge variant="outline">Unknown</Badge>;
+  const handleMakeAudio = async (documentId: string, summaryId: string) => {
+    setMakingAudioId(documentId);
+    try {
+      await generateAudio(summaryId);
+      toast.success("Your audio recap is ready", {
+        description: "Its cover now carries the green band.",
+      });
+    } catch (error) {
+      toast.error("We couldn't make the audio recap.", {
+        description: "Please try again in a moment.",
+      });
+    } finally {
+      setMakingAudioId(null);
     }
   };
 
-  if (!documents || documents.length === 0) {
-    return (
-      <div className="text-center py-8">
-        <p className="text-muted-foreground">No documents found</p>
-      </div>
-    );
-  }
+  const handleRetrySummary = async (documentId: string) => {
+    // Success is announced by the dashboard when the status flips to ready.
+    try {
+      await retrySummary(documentId);
+    } catch (error) {
+      toast.error("We couldn't summarize it this time.", {
+        description:
+          error instanceof Error && /rate limit/i.test(error.message)
+            ? "The summarizer is busy. Wait a minute, then try again."
+            : "Please try again in a moment.",
+      });
+    }
+  };
+
+  if (!documents || documents.length === 0) return null;
+
+  // Series numbers follow upload order, so No. 1 is always the first edition.
+  const byUpload = [...documents].sort(
+    (a, b) =>
+      new Date(a.uploadedAt).getTime() - new Date(b.uploadedAt).getTime()
+  );
+  const seriesNo = new Map(byUpload.map((doc, i) => [doc.id, i + 1]));
+  // The library reads as a run of editions: newest on top, No. 1 at the end.
+  const ordered = byUpload.reverse();
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {documents.map((document) => {
-        const status = document.processingStatus?.toUpperCase();
-        const isProcessing = status === "PROCESSING" || !status || status === "PENDING";
-        const isFailed = status === "FAILED";
+    <>
+      <ul className="border-t-2 border-foreground">
+        {ordered.map((document) => {
+          const status = document.processingStatus?.toUpperCase();
+          const isProcessing = status === "PROCESSING";
+          // Queued but not running (e.g. the summarizer was rate-limited): needs a nudge.
+          const isWaiting = !isProcessing && (status === "PENDING" || !status);
+          const isFailed = status === "FAILED";
+          const isOpenable = !isProcessing && !isWaiting;
+          const isDeleting = deletingId === document.id;
+          const isRetrying = retryingIds.includes(document.id);
+          const name = document.fileName || "Unnamed document";
+          const type = fileTypeLabel(document);
+          const excerpt =
+            status === "COMPLETED" ? document.summary?.shortSummary?.trim() : "";
+          const hasAudio = documentsWithAudio.has(document.id);
+          const cover: CoverState = isProcessing
+            ? "summarizing"
+            : isWaiting
+              ? "waiting"
+              : isFailed
+                ? "failed"
+                : hasAudio
+                  ? "listen"
+                  : "ready";
 
-        return (
-          <Card
-            key={document.id}
-            className={`cursor-pointer hover:bg-muted/50 transition-colors ${
-              isProcessing ? "border-blue-300 dark:border-blue-800" : ""
-            } ${isFailed ? "border-red-300 dark:border-red-800" : ""}`}
-            onClick={() => handleViewDocument(document.id)}
-          >
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-start space-x-3 min-w-0 flex-1">
-                  <div className={`p-2 rounded-md ${
-                    isProcessing
-                      ? "bg-blue-100 dark:bg-blue-900"
-                      : isFailed
-                      ? "bg-red-100 dark:bg-red-900"
-                      : "bg-primary/10"
-                  }`}>
-                    {isProcessing ? (
-                      <Loader2 className="h-5 w-5 text-blue-600 dark:text-blue-400 animate-spin" />
-                    ) : (
-                      <FileText className={`h-5 w-5 ${
-                        isFailed ? "text-red-600 dark:text-red-400" : "text-primary"
-                      }`} />
-                    )}
-                  </div>
-
-                  <div className="space-y-1 min-w-0 flex-1">
-                    <h3 className="font-medium text-sm line-clamp-1 break-words">
-                      {document.fileName || "Unnamed Document"}
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      {formatDate(document.uploadedAt)}
-                    </p>
-                    {isProcessing && (
-                      <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">
-                        AI is analyzing your document...
-                      </p>
-                    )}
-                    {isFailed && (
-                      <p className="text-xs text-red-600 dark:text-red-400 font-medium">
-                        Summary generation failed
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex-shrink-0">{getStatusBadge(document.processingStatus)}</div>
-              </div>
-            </CardContent>
-
-            <CardFooter className="p-4 pt-0 flex justify-between">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="flex gap-1"
-                disabled={isLoading}
-                onClick={(e) => handleDeleteClick(document.id, e)}
-              >
-                {isLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Trash2 className="h-4 w-4" />
-                )}
-                <span className="sr-only md:not-sr-only md:inline-block">
-                  Delete
-                </span>
-              </Button>
-
-              {isFailed ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex gap-1 text-blue-600 border-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-400 dark:hover:bg-blue-950"
-                  disabled={isSummaryLoading}
-                  onClick={(e) => handleRetrySummary(document.id, e)}
-                >
-                  {isSummaryLoading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <RefreshCw className="h-4 w-4" />
-                  )}
-                  <span className="sr-only md:not-sr-only md:inline-block">
-                    Retry Summary
-                  </span>
-                </Button>
-              ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex gap-1"
-                  disabled={isProcessing}
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  <span className="sr-only md:not-sr-only md:inline-block">
-                    View
-                  </span>
-                </Button>
+          return (
+            <li
+              key={document.id}
+              className={cn(
+                "relative grid grid-cols-[auto_1fr_auto] items-start gap-x-4 border-b py-4 sm:grid-cols-[3rem_auto_1fr_auto] sm:gap-x-5",
+                isOpenable &&
+                  "transition-colors hover:bg-card focus-within:bg-card"
               )}
-            </CardFooter>
-          </Card>
-        );
-      })}
+            >
+              <span className="hidden pt-1 text-meta text-muted-foreground tabular-nums sm:block">
+                No.&nbsp;{seriesNo.get(document.id)}
+              </span>
 
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+              <Cover
+                state={cover}
+                justCompleted={justCompletedIds?.has(document.id)}
+              />
+
+              <div className="min-w-0">
+                {!isOpenable ? (
+                  <p className="line-clamp-2 text-entry font-semibold break-words" title={name}>
+                    {breakable(name)}
+                  </p>
+                ) : (
+                  // Stretched link: the whole row opens the document.
+                  <Link
+                    to={`/documents/${document.id}`}
+                    title={name}
+                    className="line-clamp-2 text-entry font-semibold break-words decoration-2 hover:underline after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
+                  >
+                    {breakable(name)}
+                  </Link>
+                )}
+                {/* Each item carries its own leading dot; the row clips the dot of any
+                    item that starts a line, so a wrapped line never opens with "·". */}
+                <p className="mt-0.5 overflow-hidden text-meta text-muted-foreground tabular-nums">
+                  <span className="-ml-[1.25em] flex flex-wrap [&>span]:whitespace-nowrap [&>span]:before:inline-block [&>span]:before:w-[1.25em] [&>span]:before:text-center [&>span]:before:content-['·']">
+                    <span className="sm:hidden">No.&nbsp;{seriesNo.get(document.id)}</span>
+                    {type && <span>{type}</span>}
+                    <span>{formatDate(document.uploadedAt)}</span>
+                    {/* Status: its own line on phones, inline from sm up. */}
+                    <span className="basis-full sm:basis-auto">
+                      {isProcessing ? (
+                        <span className="font-semibold text-edition-text">Summarizing…</span>
+                      ) : isWaiting ? (
+                        <span className="font-semibold text-foreground">Waiting to summarize</span>
+                      ) : isFailed ? (
+                        <span className="font-semibold text-destructive">Summary failed</span>
+                      ) : hasAudio ? (
+                        <span className="font-semibold text-listen-text">Read &amp; listen</span>
+                      ) : (
+                        "Ready to read"
+                      )}
+                    </span>
+                  </span>
+                </p>
+                {excerpt && (
+                  <p className="mt-1.5 max-w-[68ch] text-body text-foreground/80 line-clamp-2">
+                    {excerpt}
+                  </p>
+                )}
+                {/* Phones: actions sit under the text so titles and dates keep the width. */}
+                <div className="relative z-10 mt-3 flex flex-wrap gap-2 empty:hidden sm:hidden">
+                {cover === "ready" && document.summary?.id && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5 border-listen text-listen-text hover:bg-listen/10 hover:text-listen-text sm:inline-flex"
+                    disabled={makingAudioId === document.id}
+                    onClick={() =>
+                      handleMakeAudio(document.id, document.summary!.id)
+                    }
+                  >
+                    {makingAudioId === document.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                    ) : (
+                      <Headphones className="h-4 w-4" aria-hidden />
+                    )}
+                    {makingAudioId === document.id ? "Making audio" : "Make audio"}
+                  </Button>
+                )}
+                {(isFailed || isWaiting) && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5"
+                    disabled={isRetrying}
+                    onClick={() => handleRetrySummary(document.id)}
+                  >
+                    {isRetrying ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                    ) : (
+                      <RefreshCw className="h-4 w-4" aria-hidden />
+                    )}
+                    Retry
+                  </Button>
+                )}
+                </div>
+              </div>
+
+              <div className="relative z-10 flex flex-shrink-0 items-center gap-1">
+                <div className="hidden items-center gap-1 sm:flex">
+                {cover === "ready" && document.summary?.id && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5 border-listen text-listen-text hover:bg-listen/10 hover:text-listen-text sm:inline-flex"
+                    disabled={makingAudioId === document.id}
+                    onClick={() =>
+                      handleMakeAudio(document.id, document.summary!.id)
+                    }
+                  >
+                    {makingAudioId === document.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                    ) : (
+                      <Headphones className="h-4 w-4" aria-hidden />
+                    )}
+                    {makingAudioId === document.id ? "Making audio" : "Make audio"}
+                  </Button>
+                )}
+                {(isFailed || isWaiting) && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5"
+                    disabled={isRetrying}
+                    onClick={() => handleRetrySummary(document.id)}
+                  >
+                    {isRetrying ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                    ) : (
+                      <RefreshCw className="h-4 w-4" aria-hidden />
+                    )}
+                    Retry
+                  </Button>
+                )}
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-muted-foreground hover:text-foreground"
+                  aria-label={`Delete ${name}`}
+                  title="Delete"
+                  disabled={isDeleting}
+                  onClick={() => handleDeleteClick(document.id)}
+                >
+                  {isDeleting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                  ) : (
+                    <Trash2 className="h-4 w-4" aria-hidden />
+                  )}
+                </Button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={handleDialogOpenChange}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Document</AlertDialogTitle>
+            <AlertDialogTitle>
+              Delete {documentToDeleteName ?? "this document"}?
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this document? This action cannot be undone.
-              All associated summaries and audio files will also be deleted.
+              Its summary and any audio recap go with it. This can't be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setDocumentToDelete(null)}>
+            <AlertDialogCancel disabled={isDeletingTarget}>
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDelete}
+              disabled={isDeletingTarget}
               className="bg-destructive hover:bg-destructive/90"
             >
-              {isLoading ? (
+              {isDeletingTarget ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Deleting...
+                  Deleting…
                 </>
               ) : (
-                "Delete"
+                "Delete document"
               )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }

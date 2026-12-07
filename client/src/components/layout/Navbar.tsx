@@ -1,190 +1,163 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuthStore } from '@/lib/store';
-import { Button } from '@/components/ui/button';
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuSeparator, 
-  DropdownMenuTrigger 
-} from '@/components/ui/dropdown-menu';
-import { 
-  Sheet, 
-  SheetContent, 
-  SheetTrigger 
-} from '@/components/ui/sheet';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { ModeToggle } from '@/components/mode-toggle';
-import { FileText, Menu, User, LogOut, Home, UploadCloud } from 'lucide-react';
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuthStore } from "@/lib/store";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { ModeToggle } from "@/components/mode-toggle";
+import { Menu, User, LogOut } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+/** The wordmark: a tiny three-band cover beside the name. */
+export function Wordmark({ className }: { className?: string }) {
+  return (
+    <span className={cn("flex items-center gap-2.5", className)}>
+      <span
+        aria-hidden
+        className="flex h-[26px] w-[19px] flex-col border-[1.5px] border-current"
+      >
+        <span className="h-[30%] bg-current" />
+        <span className="flex-1" />
+        <span className="h-[30%] bg-current" />
+      </span>
+      <span className="text-xl font-semibold tracking-tight">Recapify</span>
+    </span>
+  );
+}
+
+const navLink = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    "text-base font-medium underline-offset-[6px] decoration-2 hover:underline",
+    isActive && "underline"
+  );
 
 export default function Navbar() {
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuthStore();
-  
+
   const handleLogout = () => {
     logout();
-    navigate('/');
+    navigate("/");
   };
-  
-  const getInitials = (name: string) => {
-    if (!name) return 'U';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
-  };
-  
+
+  const initials = (name?: string) =>
+    name
+      ? name
+          .split(" ")
+          .map((n) => n[0])
+          .join("")
+          .slice(0, 2)
+          .toUpperCase()
+      : "U";
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center">
-        <div className="mr-4 flex">
-          <Link to="/" className="flex items-center space-x-2">
-            <FileText className="h-6 w-6 text-primary" />
-            <span className="hidden font-bold sm:inline-block">Recapify</span>
-          </Link>
-          <Sheet>
-            <SheetTrigger asChild className="lg:hidden ml-4">
-              <Button variant="outline" size="icon">
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left">
-              <div className="grid gap-4 py-4">
-                <Link 
-                  to="/" 
-                  className="flex items-center space-x-2 text-sm font-medium"
-                >
-                  <Home className="h-4 w-4" />
-                  <span>Home</span>
-                </Link>
-                
-                {isAuthenticated ? (
-                  <>
-                    <Link 
-                      to="/dashboard" 
-                      className="flex items-center space-x-2 text-sm font-medium"
-                    >
-                      <FileText className="h-4 w-4" />
-                      <span>Dashboard</span>
-                    </Link>
-                    <Link 
-                      to="/profile" 
-                      className="flex items-center space-x-2 text-sm font-medium"
-                    >
-                      <User className="h-4 w-4" />
-                      <span>Profile</span>
-                    </Link>
-                    <Button 
-                      variant="ghost" 
-                      className="flex items-center justify-start space-x-2 px-2"
-                      onClick={handleLogout}
-                    >
-                      <LogOut className="h-4 w-4" />
-                      <span>Logout</span>
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Link 
-                      to="/login" 
-                      className="flex items-center space-x-2 text-sm font-medium"
-                    >
-                      <span>Login</span>
-                    </Link>
-                    <Link 
-                      to="/signup" 
-                      className="flex items-center space-x-2 text-sm font-medium"
-                    >
-                      <span>Sign Up</span>
-                    </Link>
-                  </>
-                )}
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
-        
-        <nav className="hidden flex-1 lg:flex lg:gap-6 lg:justify-center">
-          <Link
-            to="/"
-            className="text-sm font-medium transition-colors hover:text-primary"
-          >
-            Home
-          </Link>
-          {isAuthenticated && (
-            <Link
-              to="/dashboard"
-              className="text-sm font-medium transition-colors hover:text-primary"
+    <header className="sticky top-0 z-50 w-full bg-edition text-edition-ink [@media(max-height:500px)]:static">
+      {/* Short landscape screens can't spare 64px of fixed header; it scrolls away there. */}
+      <div className="container flex h-16 items-center gap-8">
+        <Sheet>
+          <SheetTrigger asChild className="lg:hidden">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="-ml-2 touch:-ml-3 hover:bg-edition-ink/10"
+              aria-label="Open menu"
             >
-              Dashboard
-            </Link>
+              <Menu className="h-5 w-5" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left">
+            <nav className="grid py-4 text-base font-medium [&>*]:flex [&>*]:min-h-11 [&>*]:items-center">
+              <Link to="/">Home</Link>
+              {isAuthenticated ? (
+                <>
+                  <Link to="/dashboard">Library</Link>
+                  <Link to="/profile">Profile</Link>
+                  <button className="text-left" onClick={handleLogout}>
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login">Log in</Link>
+                  <Link to="/signup">Sign up</Link>
+                </>
+              )}
+            </nav>
+          </SheetContent>
+        </Sheet>
+
+        <Link to="/" aria-label="Recapify home" className="tap">
+          <Wordmark />
+        </Link>
+
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
+          <NavLink to="/" end className={navLink}>
+            Home
+          </NavLink>
+          {isAuthenticated && (
+            <NavLink to="/dashboard" className={navLink}>
+              Library
+            </NavLink>
           )}
         </nav>
-        
-        <div className="flex flex-1 items-center justify-end space-x-4">
-          <div className="flex-1 sm:grow-0"></div>
-          
-          <ModeToggle />
-          
+
+        <div className="ml-auto flex items-center gap-3">
+          <ModeToggle className="hover:bg-edition-ink/10 hover:text-edition-ink" />
+
           {isAuthenticated ? (
-            <>
-              <Button 
-                variant="outline" 
-                className="hidden md:flex gap-2"
-                onClick={() => navigate('/dashboard')}
-              >
-                <UploadCloud className="h-4 w-4" />
-                Upload Document
-              </Button>
-              
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback>
-                        {user?.username ? getInitials(user.username) : 'U'}
-                      </AvatarFallback>
-                    </Avatar>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <div className="flex items-center justify-start gap-2 p-2">
-                    <div className="flex flex-col space-y-1 leading-none">
-                      {user?.username && (
-                        <p className="font-medium">{user.username}</p>
-                      )}
-                      {user?.email && (
-                        <p className="text-xs text-muted-foreground">{user.email}</p>
-                      )}
-                    </div>
-                  </div>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to="/profile">
-                      <User className="mr-2 h-4 w-4" />
-                      <span>Profile</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/dashboard">
-                      <FileText className="mr-2 h-4 w-4" />
-                      <span>Dashboard</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log out</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="flex h-9 w-9 touch:h-11 touch:w-11 items-center justify-center rounded-full bg-edition-ink text-sm font-semibold text-edition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-edition-ink focus-visible:ring-offset-2 focus-visible:ring-offset-edition"
+                  aria-label="Account menu"
+                >
+                  {initials(user?.username)}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <div className="px-2 py-2">
+                  {user?.username && (
+                    <p className="font-medium">{user.username}</p>
+                  )}
+                  {user?.email && (
+                    <p className="text-sm text-muted-foreground truncate">
+                      {user.email}
+                    </p>
+                  )}
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/profile">
+                    <User className="mr-2 h-4 w-4" />
+                    Profile
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Log out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
-            <div className="hidden sm:flex sm:items-center sm:gap-2">
-              <Link to="/login">
-                <Button variant="ghost">Login</Button>
-              </Link>
-              <Link to="/signup">
-                <Button variant="default">Sign Up</Button>
-              </Link>
+            <div className="hidden items-center gap-2 sm:flex">
+              <Button
+                asChild
+                variant="ghost"
+                className="hover:bg-edition-ink/10 hover:text-edition-ink"
+              >
+                <Link to="/login">Log in</Link>
+              </Button>
+              <Button
+                asChild
+                className="bg-edition-ink text-edition hover:bg-edition-ink/85"
+              >
+                <Link to="/signup">Sign up</Link>
+              </Button>
             </div>
           )}
         </div>
